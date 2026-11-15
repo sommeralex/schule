@@ -15,7 +15,7 @@ export const COMPLEX_STAGES: StageMeta[] = [
     kicker: "STUFE 1 · SCHALL & RICHTUNG",
     color: "mint",
     ahaSentence:
-      "Das Minuszeichen ist keine Rechenoperation von außen – es ist eine Richtungseigenschaft: hoch vs. runter, Schub vs. Sog.",
+      "Merk dir: Minus heißt nicht „wegnehmen“, sondern „entgegengesetzte Richtung“ – genau so löschen sich zwei Schallwellen gegenseitig zu Stille aus.",
   },
   {
     id: 2,
@@ -24,7 +24,7 @@ export const COMPLEX_STAGES: StageMeta[] = [
     kicker: "STUFE 2 · DAS GRENZPROBLEM",
     color: "coral",
     ahaSentence:
-      "Auf einer Linie kann man nur hart umkehren (180°), aber niemals sanft abbiegen (90°). Dafür brauchen wir eine zweite Dimension.",
+      "Merk dir: Auf einer 1D-Linie kannst du nur komplett umdrehen (180°), aber nie abbiegen (90°). Für Drehungen brauchst du eine zweite Richtung nach oben.",
   },
   {
     id: 3,
@@ -33,7 +33,7 @@ export const COMPLEX_STAGES: StageMeta[] = [
     kicker: "STUFE 3 · GEOMETRIE STATT MYTHOS",
     color: "purple",
     ahaSentence:
-      "Jede komplexe Zahl ist ein Pfeil mit Stärke (Länge) und Richtung (Winkel) – und „mal i“ dreht ihn einfach um 90°.",
+      "Merk dir: „Mal i“ ist einfach der Dreh-Befehl „90° nach links drehen“ – zweimal 90° ergibt 180°, also ist i² = −1 völlig logisch.",
   },
   {
     id: 4,
@@ -42,6 +42,6 @@ export const COMPLEX_STAGES: StageMeta[] = [
     kicker: "STUFE 4 · WLAN, GAMING & STROM",
     color: "cyan",
     ahaSentence:
-      "Weil ein einziger komplexer Pfeil Stärke und Winkel gleichzeitig speichert, steuert er unser WLAN, unsere Games und unser Stromnetz.",
+      "Merk dir: Ein komplexer Pfeil packt Stärke + Drehung in eine einzige Zahl – so schickt WLAN doppelt so viele Infos pro Welle und Games drehen Figuren in einem Schritt.",
   },
 ];

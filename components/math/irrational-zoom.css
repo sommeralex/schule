@@ -1,0 +1,259 @@
+.iz-card {
+  background: #ffffff;
+  border: 1px solid #dce2da;
+  border-radius: 20px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-block: 18px;
+  box-shadow: 0 12px 32px rgba(24, 45, 43, 0.045);
+}
+
+.iz-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.iz-tag {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #d85c3b;
+  color: #ffffff;
+}
+
+.iz-subtitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.iz-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.iz-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid #dce2da;
+  background: #f6f8f4;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.iz-tabs button strong {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: #d85c3b;
+}
+
+.iz-tabs button.active {
+  background: #fbe8e2;
+  border-color: #d85c3b;
+  color: var(--ink);
+}
+
+.iz-stage {
+  display: grid;
+  grid-template-columns: 0.72fr 1.28fr;
+  gap: 18px;
+  align-items: center;
+  padding: 16px;
+  border-radius: 16px;
+  background: #fafbf9;
+  border: 1px solid #e3e8e1;
+}
+
+.iz-geo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.iz-svg {
+  width: 100%;
+  max-width: 190px;
+  height: auto;
+}
+.iz-svg.pi-poly {
+  max-width: 230px;
+}
+
+.iz-geo small {
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.iz-digits-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.iz-digits-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: #6b7b75;
+}
+
+.iz-digits-display {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.8vw, 32px);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--ink);
+  word-break: break-all;
+  line-height: 1.25;
+}
+
+.iz-newest {
+  display: inline-block;
+  padding: 0 5px;
+  margin-left: 2px;
+  border-radius: 6px;
+  background: #d85c3b;
+  color: #ffffff;
+}
+
+.iz-dots {
+  color: #8b9a94;
+  margin-left: 2px;
+}
+
+.iz-interval {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.iz-interval strong {
+  color: var(--ink);
+}
+
+/* Zoomed Number Line */
+.iz-zoom-line {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.iz-zoom-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: #5d6e68;
+}
+
+.iz-track {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: #e7ece6;
+}
+
+.iz-next-bucket {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(216, 92, 59, 0.25);
+  border-radius: 4px;
+  transition: left 0.2s ease-out;
+}
+
+.iz-tick {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 20px;
+  background: rgba(24, 45, 43, 0.22);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.iz-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #d85c3b;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(216, 92, 59, 0.35);
+  transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Slider */
+.iz-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f5f7f3;
+  border: 1px solid #e2e7e0;
+}
+
+.iz-controls label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.iz-controls label strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: #d85c3b;
+}
+
+.iz-controls input[type="range"] {
+  width: 100%;
+  accent-color: #d85c3b;
+  height: 8px;
+  cursor: pointer;
+}
+
+.iz-takeaway {
+  margin: 0;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: #fdf2ee;
+  border-left: 4px solid #d85c3b;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .iz-stage {
+    grid-template-columns: 1fr;
+  }
+}

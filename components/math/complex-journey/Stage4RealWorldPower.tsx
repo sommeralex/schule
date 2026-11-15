@@ -297,6 +297,12 @@ export default function Stage4RealWorldPower({
               </button>
             ))}
           </div>
+
+          <p className="cj-tab-takeaway">
+            <strong>Was du dir hier merkst:</strong> Mit einer einzigen Funkwelle
+            schickt dein Router zwei Infos gleichzeitig: <em>Wie hoch sie schlägt</em>{" "}
+            (Stärke) und <em>wann sie startet</em> (Winkel) → mehrere Bits auf einmal!
+          </p>
         </div>
       )}
 
@@ -407,6 +413,12 @@ export default function Stage4RealWorldPower({
               </button>
             </div>
           </div>
+
+          <p className="cj-tab-takeaway">
+            <strong>Was du dir hier merkst:</strong> Statt für jede Ecke eines
+            Raumschiffs mühsam X und Y einzeln auszurechnen, dreht eine einzige
+            komplexe Multiplikation die ganze Figur auf einmal.
+          </p>
         </div>
       )}
 
@@ -499,6 +511,13 @@ export default function Stage4RealWorldPower({
               />
             </div>
           </div>
+
+          <p className="cj-tab-takeaway">
+            <strong>Was du dir hier merkst:</strong> Die Steckdose schiebt
+            Spannung (blau), aber Motoren ziehen den Strom (rot) oft zeitversetzt
+            hinterher. Mit zwei drehenden Pfeilen sieht das Kraftwerk sofort, ob
+            beide im Takt sind.
+          </p>
         </div>
       )}
     </div>

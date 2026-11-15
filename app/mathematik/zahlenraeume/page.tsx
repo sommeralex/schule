@@ -8,6 +8,7 @@ import IntegerExplorer from "@/components/math/IntegerExplorer";
 import FractionLab from "@/components/math/FractionLab";
 import RealExplorer from "@/components/math/RealExplorer";
 import RootJourney from "@/components/math/RootJourney";
+import IrrationalZoomLab from "@/components/math/IrrationalZoomLab";
 import ComplexJourneyModule from "@/components/math/complex-journey/ComplexJourneyModule";
 import ChapterQuiz from "@/components/math/chapter-quiz/ChapterQuiz";
 import ZahlenraeumeTracker from "@/components/math/ZahlenraeumeTracker";
@@ -27,7 +28,8 @@ const stations = [
   { id: "natuerlich", symbol: "ℕ", name: "Natürliche Zahlen", color: "mint" },
   { id: "ganz", symbol: "ℤ", name: "Ganze Zahlen", color: "blue" },
   { id: "rational", symbol: "ℚ", name: "Rationale Zahlen", color: "yellow" },
-  { id: "reell", symbol: "ℝ", name: "Reelle & Irrationale", color: "coral" },
+  { id: "irrational", symbol: "ℝ\\ℚ", name: "Irrationale Zahlen", color: "coral" },
+  { id: "reell", symbol: "ℝ", name: "Reelle Zahlen", color: "coral" },
   { id: "komplex", symbol: "ℂ", name: "Komplexe Zahlen", color: "purple" },
 ];
 
@@ -121,25 +123,40 @@ export default function NumberSpacesPage() {
               </details>
             </section>
 
-            <section className="number-station" id="reell">
-              <header className="station-header"><span className="station-symbol coral">ℝ</span><div><span className="station-number">STATION 04 · LÜCKEN SCHLIESSEN</span><h2>Reelle &amp; Irrationale Zahlen</h2><p>Jeder Punkt auf dem Zahlenstrahl bekommt eine Zahl.</p></div></header>
-              <p>Manche Längen – wie die Diagonale eines Quadrats (<strong>√2</strong>) oder der Kreisumfang (<strong>π</strong>) – lassen sich nicht als Bruch schreiben. Zusammen mit den Brüchen füllen sie den gesamten Zahlenstrahl lückenlos.</p>
+            <section className="number-station" id="irrational">
+              <header className="station-header"><span className="station-symbol coral">ℝ\ℚ</span><div><span className="station-number">STATION 04 · DIE LÜCKEN</span><h2>Irrationale Zahlen</h2><p>Zahlen, die in keinen Bruch passen – wie √2 und π.</p></div></header>
+              <p>Manche Längen – wie die Diagonale eines Quadrats (<strong>√2</strong>) oder der Kreisumfang (<strong>π</strong>) – lassen sich niemals als Bruch zweier ganzer Zahlen schreiben. Ihre Kommastellen hören nie auf und wiederholen sich nie.</p>
+              <IrrationalZoomLab />
               <RootJourney />
-              <RealExplorer />
-              <ChapterQuiz chapter="reell" title="Reelle Zahlen (ℝ) + ℕ, ℤ, ℚ" />
               <details className="deep-dive-drawer">
-                <summary>Mehr dazu: Notation, Natur &amp; 0,999… = 1</summary>
+                <summary>Mehr dazu: Notation &amp; warum √2 kein Messfehler ist</summary>
                 <div className="deep-dive-content">
-                  <div className="bridge-note"><strong>Was ist hier passiert?</strong> √9, √4, √1 und √0 sind natürliche Zahlen. √2 ist neu, aber immer noch reell: Sie hat einen genauen Platz auf dem Strahl. Erst √−1 findet dort keinen Platz – das führt uns gleich in Station 05.</div>
-                  <div className="notation-card coral-note"><span>DIE NOTATION</span><strong>ℝ = rationale ∪ irrationale Zahlen</strong><p>Irrationale Zahlen haben kein eigenes allgemeines Buchstabenzeichen. Man schreibt ihre Menge als <strong>ℝ \ ℚ</strong>: „reelle Zahlen ohne die rationalen“.</p></div>
-                  <div className="context-grid"><div><Waves size={21} /><h3>In der Natur</h3><p>π erscheint bei Kreisen und Wellen, √2 bei rechtwinkligen Formen. Wachstum folgt oft der irrationalen Zahl e. Auch der goldene Schnitt φ ist irrational; manche Pflanzen zeigen ihn näherungsweise in ihrer Blattstellung.</p></div><div><Compass size={21} /><h3>Kein Messfehler!</h3><p>Ein Lineal kann √2 nur ungefähr anzeigen. Die Zahl selbst ist trotzdem exakt definiert: √2 ist die positive Zahl, die mit sich selbst multipliziert 2 ergibt.</p></div></div>
+                  <div className="bridge-note"><strong>Was ist hier passiert?</strong> √9, √4, √1 und √0 sind natürliche Zahlen. √2 ist neu: Sie liegt fest auf dem Zahlenstrahl, passt aber in keinen Bruch. Erst √−1 findet dort gar keinen Platz – das führt uns in Station 06.</div>
+                  <div className="notation-card coral-note"><span>DIE NOTATION</span><strong>ℝ \ ℚ</strong><p>Irrationale Zahlen haben keinen eigenen Einzelbuchstaben. Man schreibt sie als <strong>ℝ \ ℚ</strong> („alle reellen Zahlen ohne die rationalen“).</p></div>
+                  <div className="context-grid"><div><Waves size={21} /><h3>In der Natur</h3><p>π erscheint bei Kreisen und Wellen, √2 bei rechtwinkligen Formen. Wachstum folgt oft der irrationalen Zahl e.</p></div><div><Compass size={21} /><h3>Kein Messfehler!</h3><p>Ein Lineal kann √2 nur ungefähr anzeigen. Die Zahl selbst ist trotzdem exakt definiert: die positive Zahl, die mit sich selbst malgenommen 2 ergibt.</p></div></div>
+                </div>
+              </details>
+            </section>
+
+            <section className="number-station" id="reell">
+              <header className="station-header"><span className="station-symbol coral">ℝ</span><div><span className="station-number">STATION 05 · LÜCKENLOS</span><h2>Reelle Zahlen</h2><p>Rationale (ℚ) + Irrationale (ℝ\ℚ) ergeben zusammen den ganzen Zahlenstrahl.</p></div></header>
+              <div className="real-split-pill" role="note">
+                <strong>ℝ = Rationale Zahlen (ℚ) + Irrationale Zahlen (ℝ \ ℚ)</strong>
+                <p>Reell und irrational sind <em>nicht</em> das Gleiche: Auch <code>5</code> oder <code>¾</code> sind reelle Zahlen. Erst wenn du Brüche und irrationale Zahlen zusammenlegst, ist jeder einzelne Punkt auf dem Zahlenstrahl besetzt.</p>
+              </div>
+              <RealExplorer />
+              <ChapterQuiz chapter="reell" title="Reelle &amp; Irrationale Zahlen (ℝ)" />
+              <details className="deep-dive-drawer">
+                <summary>Mehr dazu: Notation &amp; 0,999… = 1</summary>
+                <div className="deep-dive-content">
+                  <div className="notation-card coral-note"><span>DIE NOTATION</span><strong>ℝ = ℚ ∪ (ℝ \ ℚ)</strong><p>Jeder Punkt auf der unendlichen Geraden entspricht genau einer reellen Zahl.</p></div>
                   <div className="myth-note"><CircleHelp size={20} /><p><strong>Aber ist 0,999… wirklich 1?</strong> Ja. Die unendliche Periode ist eine andere Schreibweise für dieselbe rationale Zahl. Der Abstand zwischen 0,999… und 1 ist null – also sind sie gleich.</p></div>
                 </div>
               </details>
             </section>
 
             <section className="number-station" id="komplex">
-              <header className="station-header"><span className="station-symbol purple">ℂ</span><div><span className="station-number">STATION 05 · EINE NEUE DIMENSION</span><h2>Komplexe Zahlen</h2><p>Aus einer Drehung wird eine rechenbare Zahl – in 4 Schritten.</p></div></header>
+              <header className="station-header"><span className="station-symbol purple">ℂ</span><div><span className="station-number">STATION 06 · EINE NEUE DIMENSION</span><h2>Komplexe Zahlen</h2><p>Aus einer Drehung wird eine rechenbare Zahl – in 4 Schritten.</p></div></header>
               <p className="station-focus-note">Klick dich Schritt für Schritt durch die 4 Stufen – vom Noise-Cancelling-Kopfhörer bis zum WLAN-Signal.</p>
               <ComplexJourneyModule />
               <ChapterQuiz chapter="komplex" title="Komplexe Zahlen (ℂ) + alle Räume" />
@@ -167,7 +184,7 @@ export default function NumberSpacesPage() {
                 <tr><td><div className="table-space-cell"><span className="table-badge mint">ℕ / ℕ₀</span><span>Natürliche Zahlen</span></div></td><td>Anzahlen, mit ℕ₀ auch die Null</td><td>0, 1, 42</td><td>Wie viele?</td></tr>
                 <tr><td><div className="table-space-cell"><span className="table-badge blue">ℤ</span><span>Ganze Zahlen</span></div></td><td>Negative ganze Zahlen (Richtung)</td><td>−8, 0, 5</td><td>In welche Richtung?</td></tr>
                 <tr><td><div className="table-space-cell"><span className="table-badge yellow">ℚ</span><span>Rationale Zahlen</span></div></td><td>Brüche und Anteile</td><td>−3/4, 0,25</td><td>Wie teilen wir gerecht?</td></tr>
-                <tr><td><div className="table-space-cell"><span className="table-badge coral">ℝ</span><span>Reelle Zahlen</span></div></td><td>Irrationale Zahlen (lückenloser Strahl)</td><td>√2, π, e</td><td>Welcher Punkt am Strahl?</td></tr>
+                <tr><td><div className="table-space-cell"><span className="table-badge coral">ℝ</span><span>Reelle Zahlen</span></div></td><td>Irrationale Zahlen (ℝ = ℚ + Lückenfüller)</td><td>√2, π, e (und alle aus ℚ)</td><td>Welcher Punkt am Strahl?</td></tr>
                 <tr><td><div className="table-space-cell"><span className="table-badge purple">ℂ</span><span>Komplexe Zahlen</span></div></td><td>2. Dimension (Dreh-Befehl i)</td><td>3 + 2i, i² = −1</td><td>Wie drehen wir in der Ebene?</td></tr>
               </tbody></table></div>
               <h3 className="explorer-title">Ordne selbst ein:</h3><SetExplorer />
