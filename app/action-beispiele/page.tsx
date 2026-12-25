@@ -3,8 +3,10 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowUpRight,
+  Bug,
   Clock3,
   Gift,
+  LineChart,
   Lock,
   TrainFront,
   Volume2,
@@ -167,9 +169,10 @@ export default function ActionExamplesPage() {
                 Alarm am Bahnübergang
               </h2>
               <p style={{ color: "#cbd5e1", fontSize: "15px", margin: 0 }}>
-                4 Schwierigkeitsstufen mit passendem 1–3 Min. Live-Countdown:
-                Auto vs. Deckung (15 s / 40 s), parallele Kinder-Rettung, ein
-                beschleunigender Zug und die Notbremsung (Bremsweg).
+                6 Schwierigkeitsstufen mit 1–3 Min. Live-Countdown: Auto vs.
+                Deckung, parallele Kinder-Rettung, Beschleunigung, Bremsweg
+                sowie Durchschnittsgeschwindigkeit mit v-t-Diagrammen (inkl.
+                Trapez-Fläche).
               </p>
               <div
                 style={{
@@ -188,7 +191,7 @@ export default function ActionExamplesPage() {
                   <Volume2 size={14} /> Zuggeräusch &amp; Horn
                 </span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                  <Gift size={14} /> 3 Hinweis-Türchen
+                  <Gift size={14} /> 4 Hinweis-Türchen
                 </span>
               </div>
               <div
@@ -207,6 +210,136 @@ export default function ActionExamplesPage() {
                 }}
               >
                 Jetzt spielen <ArrowUpRight size={17} />
+              </div>
+            </div>
+          </Link>
+
+          {/* Playable Episode 02: Käfer-Radar */}
+          <Link
+            href="/action-beispiele/kaefer-diagramme"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+              gap: "0",
+              borderRadius: "26px",
+              overflow: "hidden",
+              background: "#0f172a",
+              color: "#f8fafc",
+              border: "1px solid #334155",
+              boxShadow: "0 20px 50px rgba(15, 23, 42, 0.2)",
+              marginBottom: "34px",
+            }}
+          >
+            <div
+              style={{
+                minHeight: "220px",
+                background:
+                  "radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.25), transparent 52%), linear-gradient(180deg, #070b14, #1e293b)",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "28px",
+                position: "relative",
+              }}
+            >
+              <span
+                style={{
+                  position: "absolute",
+                  top: "18px",
+                  left: "18px",
+                  fontSize: "10px",
+                  fontWeight: 800,
+                  letterSpacing: "1.4px",
+                  padding: "5px 10px",
+                  borderRadius: "6px",
+                  background: "#0284c7",
+                  color: "#fff",
+                }}
+              >
+                EPISODE 02 · SPIELBAR
+              </span>
+              <div className="kaefer-preview" aria-hidden="true">
+                <svg viewBox="0 0 180 86" width="180" height="86">
+                  <line x1="16" y1="46" x2="168" y2="46" stroke="#94a3b8" strokeWidth="1.6" />
+                  <polygon points="22,46 62,14 102,46" fill="rgba(52,211,153,0.34)" stroke="#34d399" strokeWidth="1.5" />
+                  <rect x="102" y="46" width="54" height="28" fill="rgba(248,113,113,0.34)" stroke="#f87171" strokeWidth="1.5" />
+                  <text x="62" y="38" textAnchor="middle" fontSize="10" fontWeight="800" fill="#6ee7b7">+40</text>
+                  <text x="129" y="64" textAnchor="middle" fontSize="10" fontWeight="800" fill="#fca5a5">−40</text>
+                </svg>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 700, color: "#fde047" }}>
+                  <Bug size={16} /> Zurück am Start (0 cm)!
+                </span>
+              </div>
+            </div>
+
+            <div
+              style={{
+                padding: "30px 34px",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
+                gap: "12px",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "11px",
+                  fontWeight: 800,
+                  letterSpacing: "1.5px",
+                  color: "#7dd3fc",
+                }}
+              >
+                PHYSIK · v-t ↔ s-t DIAGRAMME
+              </span>
+              <h2
+                style={{
+                  fontSize: "clamp(24px, 2.8vw, 32px)",
+                  lineHeight: 1.12,
+                  margin: 0,
+                  color: "#fff",
+                }}
+              >
+                Käfer-Radar: Diagramme überführen
+              </h2>
+              <p style={{ color: "#cbd5e1", fontSize: "15px", margin: 0 }}>
+                Gleiche Fläche über und unter der Achse = zurück am Start!
+                Überführe v-t- und s-t-Diagramme ineinander und teste die
+                Bewegung mit dem laufenden Live-Käfer.
+              </p>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "14px",
+                  fontSize: "12px",
+                  color: "#94a3b8",
+                  fontWeight: 600,
+                }}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                  <LineChart size={14} /> 3 interaktive Stufen
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                  <Bug size={14} /> Synchrone Simulation
+                </span>
+              </div>
+              <div
+                style={{
+                  marginTop: "6px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  alignSelf: "flex-start",
+                  padding: "12px 20px",
+                  borderRadius: "11px",
+                  background: "#38bdf8",
+                  color: "#0f172a",
+                  fontWeight: 800,
+                  fontSize: "14px",
+                }}
+              >
+                Jetzt starten <ArrowUpRight size={17} />
               </div>
             </div>
           </Link>
@@ -231,13 +364,13 @@ export default function ActionExamplesPage() {
           >
             {[
               {
-                ep: "EPISODE 02",
+                ep: "EPISODE 03",
                 title: "Überholmanöver auf der Landstraße",
                 desc: "Gegenverkehr nähert sich mit 100 km/h: Reicht die freie Sichtstrecke zum sicheren Überholen?",
                 tag: "Physik · Begegnungsverkehr",
               },
               {
-                ep: "EPISODE 03",
+                ep: "EPISODE 04",
                 title: "Fallschirm-Absprung",
                 desc: "Wann musst du spätestens die Reißleine ziehen, um sicher im Zielkreis zu landen?",
                 tag: "Physik · Freier Fall",

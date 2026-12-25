@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Clock3, Cpu, Dna, Sigma, TrainFront, Zap } from "lucide-react";
+import { ArrowUpRight, Bug, Clock3, Cpu, Dna, Sigma, TrainFront, Zap } from "lucide-react";
 
 const filters = ["Alle Fächer", "Action-Beispiele", "Mathematik", "Biologie", "Digital & KI"] as const;
 
@@ -10,13 +10,24 @@ const topics = [
   {
     subject: "Action-Beispiele",
     title: "Alarm am Bahnübergang",
-    description: "4 Stufen mit Sound & Countdown: Auto vs. Deckung, Kinder-Rettung, Beschleunigung und Notbremsung (Bremsweg).",
+    description: "6 Stufen mit Sound & Countdown: Auto vs. Deckung, Kinder-Rettung, Beschleunigung, Bremsweg & Ø-Tempo (Trapez).",
     time: "5–10 Min.",
     level: "Physik · Geschwindigkeit & Umrechnung",
     href: "/action-beispiele/bahnuebergang",
     className: "topic-action",
     icon: Zap,
     badge: "NEU · LIVE-TIMER & SOUND",
+  },
+  {
+    subject: "Action-Beispiele",
+    title: "Käfer-Radar: v-t ↔ s-t",
+    description: "Überführe v-t- und s-t-Diagramme ineinander – gleiche Fläche oben/unten = zurück am Start, mit Live-Käfer!",
+    time: "8–12 Min.",
+    level: "Physik · Diagramme & Fläche",
+    href: "/action-beispiele/kaefer-diagramme",
+    className: "topic-kaefer",
+    icon: Bug,
+    badge: "NEU · DIAGRAMM-LAB",
   },
   {
     subject: "Mathematik",
@@ -71,7 +82,8 @@ export default function TopicExplorer() {
             <article className={`topic-card ${topic.className}`} key={topic.title}>
               <div className="topic-visual" aria-hidden="true">
                 <span className="topic-badge">{topic.badge}</span>
-                {topic.subject === "Action-Beispiele" && <div className="action-preview"><div className="action-lights"><i /><i /></div><div className="action-countdown">01:00</div><div className="action-track"><TrainFront size={26} /></div></div>}
+                {topic.href === "/action-beispiele/bahnuebergang" && <div className="action-preview"><div className="action-lights"><i /><i /></div><div className="action-countdown">01:00</div><div className="action-track"><TrainFront size={26} /></div></div>}
+                {topic.href === "/action-beispiele/kaefer-diagramme" && <div className="kaefer-topic-preview"><svg viewBox="0 0 160 76" width="160" height="76"><line x1="12" y1="42" x2="148" y2="42" stroke="#94a3b8" strokeWidth="1.5" /><polygon points="18,42 54,12 90,42" fill="rgba(52,211,153,0.34)" stroke="#34d399" strokeWidth="1.5" /><rect x="90" y="42" width="48" height="24" fill="rgba(248,113,113,0.34)" stroke="#f87171" strokeWidth="1.5" /></svg><span>v-t ↔ s-t</span></div>}
                 {topic.subject === "Mathematik" && <div className="math-preview"><span>ℕ</span><i>→</i><span>ℤ</span><i>→</i><span>ℚ</span><i>→</i><span>ℝ</span><i>→</i><span>ℂ</span></div>}
                 {topic.subject === "Biologie" && <div className="bio-preview"><div className="membrane-row">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div><span className="protein protein-one" /><span className="protein protein-two" /><div className="membrane-row bottom">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div></div>}
                 {topic.subject === "Digital & KI" && <div className="digital-preview"><div className="chip-core"><Icon size={45} /><span>35</span><small>BILLIONEN / SEK.</small></div><i className="circuit c1" /><i className="circuit c2" /><i className="circuit c3" /></div>}

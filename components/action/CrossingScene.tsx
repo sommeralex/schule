@@ -461,7 +461,12 @@ export default function CrossingScene({
               <AlertTriangle size={18} />
               <span>
                 <strong>Zeit abgelaufen!</strong>{" "}
-                {scenario.motionType === "braking" ? (
+                {scenario.motionType === "avg_stop" || scenario.motionType === "avg_trapezoid" ? (
+                  <>
+                    Gesamtweg <b>{scenario.distanceM} m</b> in <b>{scenario.arrivalSeconds} s</b> →
+                    Durchschnitt <b>{formatDe(scenario.targetMetric.value)} m/s</b>!
+                  </>
+                ) : scenario.motionType === "braking" ? (
                   <>
                     Der Bremsweg beträgt <b>{formatDe(scenario.targetMetric.value)} m</b> –{" "}
                     <b>{formatDe(scenario.targetMetric.value - scenario.distanceM)} m</b> länger als

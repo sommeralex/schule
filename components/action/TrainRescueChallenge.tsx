@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
   ArrowRight,
@@ -11,6 +12,7 @@ import {
   Clock3,
   Gift,
   HelpCircle,
+  LineChart,
   Lock,
   Play,
   RotateCcw,
@@ -22,11 +24,13 @@ import {
 } from "lucide-react";
 import CrossingScene from "./CrossingScene";
 import FormulaTriangle, { type FormulaTarget } from "./FormulaTriangle";
+import { DiagramCheatSheet, VtDiagramSvg } from "./MotionDiagramHint";
 import {
   CAR_ROLL_SECONDS,
   TRAIN_SCENARIOS,
   computeAcceleratedTrainPhysics,
   computeBrakingPhysics,
+  computeMultiSegmentPhysics,
   computeTrainPhysics,
   formatDe,
   parseGermanNumber,
@@ -76,6 +80,12 @@ export default function TrainRescueChallenge() {
   const [labDistanceKm, setLabDistanceKm] = useState(scenario.distanceKm);
   const [labThresholdSec, setLabThresholdSec] = useState(scenario.decisionThresholdSec);
   const [labFormulaTarget, setLabFormulaTarget] = useState<FormulaTarget>("t");
+  // Multi-segment lab (Stages 5 & 6)
+  const [labVMax, setLabVMax] = useState(30);
+  const [labVEnd, setLabVEnd] = useState(scenario.motionType === "avg_trapezoid" ? 10 : 0);
+  const [labT1, setLabT1] = useState(20);
+  const [labT2, setLabT2] = useState(scenario.motionType === "avg_trapezoid" ? 40 : 60);
+  const [labT3, setLabT3] = useState(scenario.motionType === "avg_trapezoid" ? 40 : 20);
 
   const audioRef = useRef<TrainAudioEngine | null>(null);
   const rafRef = useRef<number | null>(null);
@@ -140,6 +150,11 @@ export default function TrainRescueChallenge() {
       setLabBrakingDecel(target.brakingDecelMs2 ?? 1);
       setLabDistanceKm(target.distanceKm);
       setLabThresholdSec(target.decisionThresholdSec);
+      setLabVMax(30);
+      setLabVEnd(target.motionType === "avg_trapezoid" ? 10 : 0);
+      setLabT1(20);
+      setLabT2(target.motionType === "avg_trapezoid" ? 40 : 60);
+      setLabT3(target.motionType === "avg_trapezoid" ? 40 : 20);
     },
     [stopLoop],
   );
@@ -161,10 +176,10 @@ export default function TrainRescueChallenge() {
       setPhase("running");
       setRemainingSeconds(scenario.countdownSeconds);
       setElapsedSeconds(0);
-      setUnlockedDoors(practiceMode ? [1, 2, 3] : []);
+      setUnlockedDoors(practiceMode ? [1, 2, 3, 4] : []);
       setUsedDoors([]);
       setOpenDoors([]);
-      unlockedRef.current = new Set(practiceMode ? [1, 2, 3] : []);
+      unlockedRef.current = new Set(practiceMode ? [1, 2, 3, 4] : []);
       setTimeInput("");
       setSelectedOption(null);
       setFeedback(null);
@@ -175,6 +190,11 @@ export default function TrainRescueChallenge() {
       setLabBrakingDecel(scenario.brakingDecelMs2 ?? 1);
       setLabDistanceKm(scenario.distanceKm);
       setLabThresholdSec(scenario.decisionThresholdSec);
+      setLabVMax(30);
+      setLabVEnd(scenario.motionType === "avg_trapezoid" ? 10 : 0);
+      setLabT1(20);
+      setLabT2(scenario.motionType === "avg_trapezoid" ? 40 : 60);
+      setLabT3(scenario.motionType === "avg_trapezoid" ? 40 : 20);
 
       const audio = ensureAudio();
       audio.setMuted(muted);
@@ -261,12 +281,15 @@ export default function TrainRescueChallenge() {
     event.preventDefault();
     if (phase !== "running") return;
 
+    const isMultiSeg =
+      scenario.motionType === "avg_stop" || scenario.motionType === "avg_trapezoid";
     const parsed = parseGermanNumber(timeInput);
     if (parsed === null) {
       setFeedback({
         tone: "hint",
-        message:
-          scenario.motionType === "braking"
+        message: isMultiSeg
+          ? "Gib zuerst die Durchschnittsgeschwindigkeit in m/s ein."
+          : scenario.motionType === "braking"
             ? "Gib zuerst den berechneten Bremsweg in Metern ein."
             : "Gib zuerst die berechnete Zugzeit in Sekunden ein.",
       });
@@ -309,7 +332,13 @@ export default function TrainRescueChallenge() {
     triggerShake();
 
     if (valueCorrect && !optionCorrect) {
-      if (scenario.motionType === "braking") {
+      if (isMultiSeg) {
+        const goal = scenario.avgTargetSpeedMs ?? 20;
+        setFeedback({
+          tone: "error",
+          message: `Dein Durchschnitt (${formatDe(parsed)} m/s) stimmt! Vergleiche mit dem Ziel (${goal} m/s): ${formatDe(scenario.targetMetric.value)} ${scenario.targetMetric.value >= goal ? "≥" : "<"} ${goal} m/s!`,
+        });
+      } else if (scenario.motionType === "braking") {
         setFeedback({
           tone: "error",
           message: `Dein Bremsweg (${formatDe(parsed)} m) stimmt! Vergleiche mit dem Abstand (${scenario.distanceM} m): ${formatDe(scenario.targetMetric.value)} m > ${scenario.distanceM} m!`,
@@ -325,6 +354,42 @@ export default function TrainRescueChallenge() {
           message: `Zugzeit (${formatDe(parsed)} s) stimmt! Vergleiche mit den ${CAR_ROLL_SECONDS} s fürs Wegrollen.`,
         });
       }
+      return;
+    }
+
+    if (isMultiSeg) {
+      if (Math.abs(parsed - scenario.distanceM) <= 25) {
+        setFeedback({
+          tone: "error",
+          message: `Das ist der Gesamtweg (${scenario.distanceM} m)! Teile noch durch die Gesamtzeit (100 s): v̄ = s ÷ t.`,
+        });
+        return;
+      }
+      if (scenario.motionType === "avg_trapezoid" && Math.abs(parsed - 19) <= 0.6) {
+        setFeedback({
+          tone: "error",
+          message:
+            "Fast! Im letzten Abschnitt bremst der Zug nur auf 10 m/s (nicht auf 0) – vergiss das Rechteck unter dem Dreieck nicht (10 · 40 = 400 m)!",
+        });
+        return;
+      }
+      if (
+        Math.abs(parsed - 15) <= 0.5 ||
+        Math.abs(parsed - 20) <= 0.5 ||
+        Math.abs(parsed - 10) <= 0.5
+      ) {
+        setFeedback({
+          tone: "error",
+          message:
+            "Nicht einfach Geschwindigkeiten mitteln! Berechne zuerst die gesamte Fläche (Gesamtweg s) und teile dann durch 100 s.",
+        });
+        return;
+      }
+      setFeedback({
+        tone: "error",
+        message:
+          "Berechne jede Teilfläche im v-t-Diagramm (Dreieck = v·t ÷ 2, Rechteck = v·t), addiere sie zum Gesamtweg s und teile durch 100 s.",
+      });
       return;
     }
 
@@ -454,19 +519,83 @@ export default function TrainRescueChallenge() {
     [labBrakingDecel, labDistanceKm, labSpeedKmh],
   );
 
+  const labMultiSegPhysics = useMemo(
+    () =>
+      computeMultiSegmentPhysics(
+        labVMax,
+        labVEnd,
+        labT1,
+        labT2,
+        labT3,
+        scenario.avgTargetSpeedMs ?? 20,
+      ),
+    [labT1, labT2, labT3, labVEnd, labVMax, scenario.avgTargetSpeedMs],
+  );
+
+  const labMultiSegSegments = useMemo(
+    () => [
+      { tStart: 0, tEnd: labT1, vStart: 0, vEnd: labVMax },
+      { tStart: labT1, tEnd: labT1 + labT2, vStart: labVMax, vEnd: labVMax },
+      {
+        tStart: labT1 + labT2,
+        tEnd: labT1 + labT2 + labT3,
+        vStart: labVMax,
+        vEnd: Math.min(labVMax, labVEnd),
+      },
+    ],
+    [labT1, labT2, labT3, labVEnd, labVMax],
+  );
+
+  const isMultiSegScenario =
+    scenario.motionType === "avg_stop" || scenario.motionType === "avg_trapezoid";
+
   const nextScenarioIdx = (scenarioIdx + 1) % TRAIN_SCENARIOS.length;
   const nextScenario = TRAIN_SCENARIOS[nextScenarioIdx];
   const correctMeta =
     scenario.correctOption === "optionA" ? scenario.optionA : scenario.optionB;
 
   const doorTitles: Record<HintDoorId, string> =
-    scenario.motionType === "braking"
-      ? { 1: "Bremsweg-Formel", 2: "Umrechnung", 3: "Zwischenwerte" }
-      : scenario.motionType === "accelerated"
-        ? { 1: "Beschleunigungs-Formel", 2: "Rechen-Tipp", 3: "Zwischenwerte" }
-        : scenario.level === 2
-          ? { 1: "Formel-Dreieck", 2: "Parallel-Tipp & Umrechnung", 3: "Zwischenwerte" }
-          : { 1: "Formel-Dreieck", 2: "Umrechnung", 3: "Zwischenwerte" };
+    scenario.motionType === "avg_trapezoid"
+      ? {
+          1: "Formel-Dreieck",
+          2: "v-t & s-t Diagramme",
+          3: "Trapez-Tipp",
+          4: "Teilflächen",
+        }
+      : scenario.motionType === "avg_stop"
+        ? {
+            1: "Formel-Dreieck",
+            2: "v-t & s-t Diagramme",
+            3: "Flächen-Tipp",
+            4: "Teilflächen",
+          }
+        : scenario.motionType === "braking"
+          ? {
+              1: "Bremsweg-Formel",
+              2: "v-t & s-t Diagramme",
+              3: "Umrechnung",
+              4: "Zwischenwerte",
+            }
+          : scenario.motionType === "accelerated"
+            ? {
+                1: "Beschleunigungs-Formel",
+                2: "v-t & s-t Diagramme",
+                3: "Rechen-Tipp",
+                4: "Zwischenwerte",
+              }
+            : scenario.level === 2
+              ? {
+                  1: "Formel-Dreieck",
+                  2: "v-t & s-t Diagramme",
+                  3: "Parallel-Tipp & Umrechnung",
+                  4: "Zwischenwerte",
+                }
+              : {
+                  1: "Formel-Dreieck",
+                  2: "v-t & s-t Diagramme",
+                  3: "Umrechnung",
+                  4: "Zwischenwerte",
+                };
 
   return (
     <div className="train-challenge" ref={containerRef}>
@@ -528,6 +657,16 @@ export default function TrainRescueChallenge() {
                 </article>
               </div>
 
+              {isMultiSegScenario && scenario.vtSegments && (
+                <div className="vt-diagram-card is-briefing">
+                  <VtDiagramSvg
+                    segments={scenario.vtSegments}
+                    compact
+                    title="v-t-Diagramm der 100-Sekunden-Etappe"
+                  />
+                </div>
+              )}
+
               <div className="fact-pills" aria-label="Gegebene Werte">
                 {scenario.factChips.map((chip) => (
                   <span
@@ -562,9 +701,11 @@ export default function TrainRescueChallenge() {
                 </button>
               </div>
               <p className="briefing-note">
-                {scenario.motionType === "braking"
-                  ? `Bremsweg (in m) berechnen und entscheiden · alle ${scenario.hintIntervalLabel} ein Hinweis-Türchen.`
-                  : `Zugzeit t (in s) berechnen und entscheiden · alle ${scenario.hintIntervalLabel} ein Hinweis-Türchen.`}
+                {isMultiSegScenario
+                  ? `Durchschnittsgeschwindigkeit v̄ (in m/s) berechnen · alle ${scenario.hintIntervalLabel} ein Hinweis-Türchen.`
+                  : scenario.motionType === "braking"
+                    ? `Bremsweg (in m) berechnen und entscheiden · alle ${scenario.hintIntervalLabel} ein Hinweis-Türchen.`
+                    : `Zugzeit t (in s) berechnen und entscheiden · alle ${scenario.hintIntervalLabel} ein Hinweis-Türchen.`}
               </p>
             </div>
           ) : undefined
@@ -614,19 +755,44 @@ export default function TrainRescueChallenge() {
             </div>
 
             <div className="given-strip">
-              {scenario.motionType === "accelerated" ? (
-                <div>
-                  <span>a (v₀ = 0)</span>
-                  <strong>{formatDe(scenario.accelerationMs2 ?? 0.5, 1)} m/s²</strong>
-                </div>
-              ) : (
-                <div>
-                  <span>v (Tempo)</span>
-                  <strong>{scenario.speedKmh} km/h</strong>
-                </div>
-              )}
-              {scenario.motionType === "braking" ? (
+              {isMultiSegScenario ? (
                 <>
+                  <div>
+                    <span>Gesamtzeit</span>
+                    <strong>{scenario.arrivalSeconds} s</strong>
+                  </div>
+                  <div>
+                    <span>Abschnitt 3 Ende</span>
+                    <strong>
+                      {scenario.motionType === "avg_trapezoid" ? "10 m/s" : "0 m/s"}
+                    </strong>
+                  </div>
+                  <div className="is-rescue">
+                    <span>Ziel v̄</span>
+                    <strong>≥ {scenario.avgTargetSpeedMs} m/s</strong>
+                  </div>
+                </>
+              ) : scenario.motionType === "accelerated" ? (
+                <>
+                  <div>
+                    <span>a (v₀ = 0)</span>
+                    <strong>{formatDe(scenario.accelerationMs2 ?? 0.5, 1)} m/s²</strong>
+                  </div>
+                  <div>
+                    <span>s (Abstand)</span>
+                    <strong>{formatDe(scenario.distanceKm, 3)} km</strong>
+                  </div>
+                  <div className="is-rescue">
+                    <span>Zeiten</span>
+                    <strong>15 s / 40 s</strong>
+                  </div>
+                </>
+              ) : scenario.motionType === "braking" ? (
+                <>
+                  <div>
+                    <span>v (Tempo)</span>
+                    <strong>{scenario.speedKmh} km/h</strong>
+                  </div>
                   <div>
                     <span>a (Bremsung)</span>
                     <strong>{formatDe(scenario.brakingDecelMs2 ?? 1, 1)} m/s²</strong>
@@ -639,6 +805,10 @@ export default function TrainRescueChallenge() {
               ) : (
                 <>
                   <div>
+                    <span>v (Tempo)</span>
+                    <strong>{scenario.speedKmh} km/h</strong>
+                  </div>
+                  <div>
                     <span>s (Abstand)</span>
                     <strong>{formatDe(scenario.distanceKm, 3)} km</strong>
                   </div>
@@ -649,6 +819,16 @@ export default function TrainRescueChallenge() {
                 </>
               )}
             </div>
+
+            {isMultiSegScenario && scenario.vtSegments && (
+              <div className="vt-diagram-card">
+                <VtDiagramSvg
+                  segments={scenario.vtSegments}
+                  compact
+                  title="Fläche unter der Kurve = Gesamtweg s"
+                />
+              </div>
+            )}
 
             <form className="answer-deck" onSubmit={handleSubmit}>
               <div className="answer-field">
@@ -727,11 +907,11 @@ export default function TrainRescueChallenge() {
               <h3>
                 <Gift size={16} /> Hinweise
               </h3>
-              <span className="calendar-badge">{usedDoors.length} / 3</span>
+              <span className="calendar-badge">{usedDoors.length} / 4</span>
             </div>
 
             <div className="door-list">
-              {([1, 2, 3] as HintDoorId[]).map((doorId) => {
+              {([1, 2, 3, 4] as HintDoorId[]).map((doorId) => {
                 const unlockAt = scenario.hintUnlockSeconds[doorId - 1];
                 const isUnlocked = noTimerMode || unlockedDoors.includes(doorId);
                 const isOpen = openDoors.includes(doorId);
@@ -798,7 +978,41 @@ export default function TrainRescueChallenge() {
 
                         {doorId === 2 && (
                           <div className="door-body">
-                            {scenario.motionType === "braking" ? (
+                            <DiagramCheatSheet variant={scenario.motionType} />
+                          </div>
+                        )}
+
+                        {doorId === 3 && (
+                          <div className="door-body">
+                            {scenario.motionType === "avg_trapezoid" ? (
+                              <div className="door-stack">
+                                <div className="conversion-box">
+                                  <div>
+                                    <span>Trapez = 2 Teile</span>
+                                    <strong>Rechteck + Dreieck</strong>
+                                  </div>
+                                  <div>
+                                    <span>Dann Durchschnitt</span>
+                                    <strong>v̄ = s_ges ÷ 100 s</strong>
+                                  </div>
+                                </div>
+                                <p className="door-tip-line">
+                                  Unten von 0 bis 10 m/s: <strong>10 · 40 = 400 m</strong>.
+                                  Oben von 10 bis 30 m/s: <strong>20 · 40 ÷ 2 = 400 m</strong>.
+                                </p>
+                              </div>
+                            ) : scenario.motionType === "avg_stop" ? (
+                              <div className="conversion-box">
+                                <div>
+                                  <span>3 Teilflächen</span>
+                                  <strong>Dreieck + Rechteck + Dreieck</strong>
+                                </div>
+                                <div>
+                                  <span>Dann Durchschnitt</span>
+                                  <strong>v̄ = s_ges ÷ 100 s</strong>
+                                </div>
+                              </div>
+                            ) : scenario.motionType === "braking" ? (
                               <div className="conversion-box">
                                 <div>
                                   <span>Tempo</span>
@@ -851,9 +1065,39 @@ export default function TrainRescueChallenge() {
                           </div>
                         )}
 
-                        {doorId === 3 && (
+                        {doorId === 4 && (
                           <div className="door-body">
-                            {scenario.motionType === "braking" ? (
+                            {scenario.motionType === "avg_trapezoid" ? (
+                              <div className="conversion-box is-values">
+                                <div>
+                                  <span>A₁ (Dreieck)</span>
+                                  <strong>30 · 20 ÷ 2 = 300 m</strong>
+                                </div>
+                                <div>
+                                  <span>A₂ (Rechteck)</span>
+                                  <strong>30 · 40 = 1200 m</strong>
+                                </div>
+                                <div className="span-two">
+                                  <span>A₃ (Trapez: 400 + 400)</span>
+                                  <strong>800 m → s_ges = 2300 m (÷ 100 s!)</strong>
+                                </div>
+                              </div>
+                            ) : scenario.motionType === "avg_stop" ? (
+                              <div className="conversion-box is-values">
+                                <div>
+                                  <span>A₁ &amp; A₃ (Dreiecke)</span>
+                                  <strong>je 300 m (zus. 600 m)</strong>
+                                </div>
+                                <div>
+                                  <span>A₂ (Rechteck)</span>
+                                  <strong>30 · 60 = 1800 m</strong>
+                                </div>
+                                <div className="span-two">
+                                  <span>Letzter Schritt</span>
+                                  <strong>2400 m ÷ 100 s</strong>
+                                </div>
+                              </div>
+                            ) : scenario.motionType === "braking" ? (
                               <div className="conversion-box is-values">
                                 <div>
                                   <span>Tempo</span>
@@ -952,7 +1196,7 @@ export default function TrainRescueChallenge() {
                 )}
                 <div>
                   <span>TÜRCHEN</span>
-                  <strong>{usedDoors.length} / 3</strong>
+                  <strong>{usedDoors.length} / 4</strong>
                 </div>
                 <div>
                   <span>VERSUCHE</span>
@@ -990,7 +1234,83 @@ export default function TrainRescueChallenge() {
               <Calculator size={17} />
               <h3>Rechenweg ({scenario.code})</h3>
             </div>
-            {scenario.motionType === "braking" ? (
+            {isMultiSegScenario && scenario.vtSegments && (
+              <div className="vt-diagram-card is-walkthrough">
+                <VtDiagramSvg
+                  segments={scenario.vtSegments}
+                  showAreaLabels
+                  splitTrapezoid={scenario.motionType === "avg_trapezoid"}
+                  title="Lösungs-Diagramm: alle Teilflächen ergeben den Gesamtweg s"
+                />
+              </div>
+            )}
+            {scenario.motionType === "avg_trapezoid" ? (
+              <div className="solution-steps">
+                <article>
+                  <span className="sol-num">1</span>
+                  <div>
+                    <strong>A₁ (Dreieck 0–20 s)</strong>
+                    <code>(30 · 20) ÷ 2 = 300 m</code>
+                  </div>
+                </article>
+                <article>
+                  <span className="sol-num">2</span>
+                  <div>
+                    <strong>A₂ (Rechteck 20–60 s)</strong>
+                    <code>30 · 40 = 1200 m</code>
+                  </div>
+                </article>
+                <article>
+                  <span className="sol-num">3</span>
+                  <div>
+                    <strong>A₃ (Trapez 60–100 s)</strong>
+                    <code>(10 · 40) + (20 · 40 ÷ 2) = 400 + 400 = 800 m</code>
+                  </div>
+                </article>
+                <article className="is-tight">
+                  <span className="sol-num">4</span>
+                  <div>
+                    <strong>Durchschnitt v̄ = s_ges ÷ t_ges</strong>
+                    <code>
+                      2300 m ÷ 100 s = 23 m/s (82,8 km/h) &lt; 25 m/s → {scenario.optionB.label}
+                    </code>
+                  </div>
+                </article>
+              </div>
+            ) : scenario.motionType === "avg_stop" ? (
+              <div className="solution-steps">
+                <article>
+                  <span className="sol-num">1</span>
+                  <div>
+                    <strong>A₁ (Beschleunigen 0–20 s)</strong>
+                    <code>(30 · 20) ÷ 2 = 300 m</code>
+                  </div>
+                </article>
+                <article>
+                  <span className="sol-num">2</span>
+                  <div>
+                    <strong>A₂ (Konstant 20–80 s)</strong>
+                    <code>30 · 60 = 1800 m</code>
+                  </div>
+                </article>
+                <article>
+                  <span className="sol-num">3</span>
+                  <div>
+                    <strong>A₃ (Bremsen auf 0, 80–100 s)</strong>
+                    <code>(30 · 20) ÷ 2 = 300 m</code>
+                  </div>
+                </article>
+                <article className="is-safe">
+                  <span className="sol-num">4</span>
+                  <div>
+                    <strong>Durchschnitt v̄ = s_ges ÷ t_ges</strong>
+                    <code>
+                      2400 m ÷ 100 s = 24 m/s (86,4 km/h) ≥ 20 m/s → {scenario.optionA.label}
+                    </code>
+                  </div>
+                </article>
+              </div>
+            ) : scenario.motionType === "braking" ? (
               <div className="solution-steps">
                 <article>
                   <span className="sol-num">1</span>
@@ -1129,7 +1449,87 @@ export default function TrainRescueChallenge() {
               <Sparkles size={17} />
               <h3>„Was wäre wenn?“-Labor</h3>
             </div>
-            {scenario.motionType === "braking" ? (
+            {isMultiSegScenario ? (
+              <div className="lab-grid">
+                <div className="lab-sliders">
+                  <label className="lab-slider">
+                    <div>
+                      <span>Max-Tempo (v_max)</span>
+                      <strong>
+                        {labVMax} m/s ({formatDe(labVMax * 3.6, 0)} km/h)
+                      </strong>
+                    </div>
+                    <input
+                      type="range"
+                      min={15}
+                      max={45}
+                      step={5}
+                      value={labVMax}
+                      onChange={(e) => {
+                        const next = Number(e.target.value);
+                        setLabVMax(next);
+                        if (labVEnd > next) setLabVEnd(next);
+                      }}
+                    />
+                  </label>
+                  <label className="lab-slider">
+                    <div>
+                      <span>Endtempo Abschnitt 3 (v_Ende)</span>
+                      <strong>
+                        {labVEnd} m/s ({formatDe(labVEnd * 3.6, 0)} km/h)
+                      </strong>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={Math.min(20, labVMax)}
+                      step={5}
+                      value={labVEnd}
+                      onChange={(e) => setLabVEnd(Number(e.target.value))}
+                    />
+                  </label>
+                  <label className="lab-slider">
+                    <div>
+                      <span>Dauer Konstantfahrt (t₂)</span>
+                      <strong>{labT2} s</strong>
+                    </div>
+                    <input
+                      type="range"
+                      min={20}
+                      max={80}
+                      step={10}
+                      value={labT2}
+                      onChange={(e) => setLabT2(Number(e.target.value))}
+                    />
+                  </label>
+                  <div
+                    className={`lab-verdict ${labMultiSegPhysics.meetsTarget ? "is-safe" : "is-tight"}`}
+                  >
+                    <div>
+                      <span>GESAMTWEG</span>
+                      <strong>{formatDe(labMultiSegPhysics.totalDistanceM, 0)} m</strong>
+                    </div>
+                    <div>
+                      <span>Ø-TEMPO (v̄)</span>
+                      <strong>
+                        {formatDe(labMultiSegPhysics.avgSpeedMs, 1)} m/s (
+                        {formatDe(labMultiSegPhysics.avgSpeedKmh, 1)} km/h)
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lab-triangle-box">
+                  <VtDiagramSvg
+                    segments={labMultiSegSegments}
+                    showAreaLabels
+                    splitTrapezoid={labVEnd > 0}
+                    compact
+                    title="Zieh v_Ende > 0 → Dreieck wird zum Trapez!"
+                  />
+                </div>
+              </div>
+            ) : scenario.motionType === "braking" ? (
               <div className="lab-grid">
                 <div className="lab-sliders">
                   <label className="lab-slider">
@@ -1360,6 +1760,19 @@ export default function TrainRescueChallenge() {
               </div>
             )}
           </section>
+
+          <Link href="/action-beispiele/kaefer-diagramme" className="episode-crosslink">
+            <span className="ec-icon">
+              <LineChart size={20} />
+            </span>
+            <div>
+              <strong>Weiter mit Episode 02: Käfer-Radar (v-t ↔ s-t Diagramme)</strong>
+              <span>
+                Übe, wie man beide Diagramme ineinander überführt – mit laufendem Käfer &amp; synchroner Fläche!
+              </span>
+            </div>
+            <ArrowRight size={18} />
+          </Link>
         </div>
       )}
     </div>
