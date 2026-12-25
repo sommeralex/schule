@@ -10,6 +10,7 @@ export default function SiteHeader() {
           <span>lernraum<span className="brand-dot">.</span></span>
         </Link>
         <nav className="main-nav" aria-label="Hauptnavigation">
+          <Link href="/action-beispiele">Action-Beispiele</Link>
           <Link href="/#themen">Themen</Link>
           <Link href="/#lernprinzip">So funktioniert&apos;s</Link>
         </nav>

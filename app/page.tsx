@@ -20,7 +20,7 @@ export default function Home() {
               <Link className="button button-dark" href="#themen">Themen entdecken <ArrowDown size={18} /></Link>
               <Link className="text-link" href="/mathematik/zahlenraeume">Neu: Zahlenräume <ArrowUpRight size={17} /></Link>
             </div>
-            <div className="hero-proof"><span className="proof-dots" aria-hidden="true"><i /><i /><i /></span><span>3 Fächer · 100 % Neugier</span></div>
+            <div className="hero-proof"><span className="proof-dots" aria-hidden="true"><i /><i /><i /></span><span>3 Fächer · Action-Beispiele · 100 % Neugier</span></div>
           </div>
           <NumberDisco />
         </section>

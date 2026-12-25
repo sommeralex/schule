@@ -2,11 +2,22 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Clock3, Cpu, Dna, Sigma } from "lucide-react";
+import { ArrowUpRight, Clock3, Cpu, Dna, Sigma, TrainFront, Zap } from "lucide-react";
 
-const filters = ["Alle Fächer", "Mathematik", "Biologie", "Digital & KI"] as const;
+const filters = ["Alle Fächer", "Action-Beispiele", "Mathematik", "Biologie", "Digital & KI"] as const;
 
 const topics = [
+  {
+    subject: "Action-Beispiele",
+    title: "Alarm am Bahnübergang",
+    description: "4 Stufen mit Sound & Countdown: Auto vs. Deckung, Kinder-Rettung, Beschleunigung und Notbremsung (Bremsweg).",
+    time: "5–10 Min.",
+    level: "Physik · Geschwindigkeit & Umrechnung",
+    href: "/action-beispiele/bahnuebergang",
+    className: "topic-action",
+    icon: Zap,
+    badge: "NEU · LIVE-TIMER & SOUND",
+  },
   {
     subject: "Mathematik",
     title: "Zahlenräume",
@@ -60,6 +71,7 @@ export default function TopicExplorer() {
             <article className={`topic-card ${topic.className}`} key={topic.title}>
               <div className="topic-visual" aria-hidden="true">
                 <span className="topic-badge">{topic.badge}</span>
+                {topic.subject === "Action-Beispiele" && <div className="action-preview"><div className="action-lights"><i /><i /></div><div className="action-countdown">01:00</div><div className="action-track"><TrainFront size={26} /></div></div>}
                 {topic.subject === "Mathematik" && <div className="math-preview"><span>ℕ</span><i>→</i><span>ℤ</span><i>→</i><span>ℚ</span><i>→</i><span>ℝ</span><i>→</i><span>ℂ</span></div>}
                 {topic.subject === "Biologie" && <div className="bio-preview"><div className="membrane-row">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div><span className="protein protein-one" /><span className="protein protein-two" /><div className="membrane-row bottom">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div></div>}
                 {topic.subject === "Digital & KI" && <div className="digital-preview"><div className="chip-core"><Icon size={45} /><span>35</span><small>BILLIONEN / SEK.</small></div><i className="circuit c1" /><i className="circuit c2" /><i className="circuit c3" /></div>}

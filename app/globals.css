@@ -96,6 +96,15 @@ svg { flex-shrink: 0; }
 .topic-math .topic-visual { background: #f4e4d9; }
 .topic-bio .topic-visual { background: #dbeadf; }
 .topic-digital .topic-visual { background: #dce5ee; }
+.topic-action .topic-visual { background: radial-gradient(circle at 50% 42%, rgba(250, 204, 21, 0.28), transparent 48%), linear-gradient(180deg, #070b14, #1e293b); }
+.topic-action .topic-badge { background: #dc2626; color: #fff; }
+.action-preview { width: 220px; display: flex; flex-direction: column; align-items: center; gap: 10px; color: #f8fafc; position: relative; z-index: 1; }
+.action-lights { display: flex; gap: 18px; }
+.action-lights i { width: 16px; height: 16px; border-radius: 50%; background: #ff3131; box-shadow: 0 0 18px #ff3131; animation: topicActionBlink 0.95s steps(1, end) infinite; }
+.action-lights i:last-child { animation-delay: -0.475s; }
+.action-countdown { font-family: var(--font-display); font-size: 34px; font-weight: 800; letter-spacing: 1px; line-height: 1; color: #fde047; padding: 6px 14px; border-radius: 10px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(250, 204, 21, 0.45); }
+.action-track { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding-top: 8px; border-top: 2px dashed rgba(148, 163, 184, 0.5); color: #e2e8f0; }
+@keyframes topicActionBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.2; } }
 .topic-badge { position: absolute; left: 15px; top: 15px; font-size: 9px; letter-spacing: 1.3px; font-weight: 800; padding: 5px 9px; border-radius: 5px; background: rgba(255,255,255,.72); z-index: 2; }
 .math-preview { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 27px; font-weight: 700; transform: rotate(-4deg); }
 .math-preview span { width: 55px; height: 68px; background: rgba(255,255,255,.8); border-radius: 12px; display: grid; place-items: center; box-shadow: 0 8px 15px rgba(91,57,37,.08); }
@@ -154,7 +163,7 @@ svg { flex-shrink: 0; }
   .home-hero { gap: 35px; min-height: 590px; }
   .hero-art { min-height: 430px; padding: 18px; }
   .hero-orbit { height: 310px; }
-  .topic-grid { gap: 15px; }
+  .topic-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; }
   .math-preview { gap: 5px; font-size: 21px; }
   .math-preview span { width: 40px; height: 55px; }
   .topic-content { padding: 20px 17px; }
@@ -213,6 +222,7 @@ svg { flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .action-lights i { animation: none !important; }
 }
 
 /* Zahlendisco auf der Startseite */
