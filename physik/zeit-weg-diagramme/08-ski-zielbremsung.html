@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ski-Slalom: Reaktionszeit & Zielbremsung – Zeit-Weg-Diagramme</title>
+  <style>
+  :root {
+    --paper: #f8f7f2;
+    --white: #ffffff;
+    --ink: #182d2b;
+    --ink-soft: #4c5e59;
+    --line: #d6dfd6;
+    --accent: #1f7a58;
+    --accent-soft: #e3f4ec;
+    --coral: #d85c3b;
+    --coral-soft: #fbe8e2;
+    --blue: #1d6b8a;
+    --blue-soft: #e2f1f7;
+    --purple: #6f3fa6;
+    --purple-soft: #efe7f8;
+    --amber: #a36a0d;
+    --amber-soft: #fdf3d7;
+    --font-display: "Manrope", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --font-body: "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 20px 64px;
+  }
+  /* Screen Toolbar */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 20px rgba(24,45,43,.05);
+  }
+  .toolbar-left, .toolbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--line);
+    background: var(--white);
+    color: var(--ink);
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background .15s, border-color .15s, transform .1s;
+  }
+  .btn:hover { background: #f0f4ef; }
+  .btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn-primary:hover { background: #264843; }
+  .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-accent:hover { filter: brightness(1.06); }
+  .btn-soft { background: var(--accent-soft); color: #144e38; border-color: #b4dec8; }
+  .btn-active { background: var(--blue-soft); color: #144f66; border-color: #8fc3d7; }
+
+  /* Print-only Header */
+  .print-meta {
+    display: none;
+    border-bottom: 2px solid #222;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    justify-content: space-between;
+    font-size: 13px;
+    gap: 20px;
+  }
+  .print-meta span {
+    border-bottom: 1px solid #666;
+    display: inline-block;
+    min-width: 140px;
+    height: 16px;
+    margin-left: 6px;
+  }
+
+  /* Header Card */
+  .hero {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 30px rgba(24,45,43,.04);
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .badge {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .badge.coral { background: var(--coral-soft); color: var(--coral); }
+  .badge.blue { background: var(--blue-soft); color: var(--blue); }
+  .badge.purple { background: var(--purple-soft); color: var(--purple); }
+  .badge.amber { background: var(--amber-soft); color: var(--amber); }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 3.2vw, 32px);
+    line-height: 1.15;
+    margin: 0 0 8px;
+    letter-spacing: -.5px;
+  }
+  .story {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .story strong { color: var(--ink); }
+
+  /* Interactive Card */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 30px rgba(24,45,43,.04);
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-head h2 {
+    font-family: var(--font-display);
+    font-size: 19px;
+    margin: 0;
+  }
+
+  /* Diagram */
+  .svg-wrap {
+    width: 100%;
+    background: #fafbf9;
+    border: 1px solid #e2e7e0;
+    border-radius: 14px;
+    padding: 8px;
+    overflow: hidden;
+  }
+  .svg-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+  .svg-wrap svg.interactive { cursor: pointer; }
+
+  /* Motion Track */
+  .track-box {
+    margin-top: 12px;
+    background: #f4f7f2;
+    border: 1px solid #dde4da;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .track-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .6px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .track-lane {
+    position: relative;
+    height: 30px;
+    background: #e7ede5;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .track-lane:last-child { margin-bottom: 0; }
+  .track-marker {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    height: 24px;
+    min-width: 24px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(24,45,43,.2);
+  }
+  .track-marker.second { background: var(--coral); }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #e6ece5;
+  }
+  .slider-wrap {
+    flex: 1 1 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .slider-wrap label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 7px;
+    cursor: pointer;
+  }
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .readout {
+    background: #f5f7f3;
+    border: 1px solid #e0e6de;
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .readout span {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .readout strong {
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: var(--ink);
+  }
+  .phase-note {
+    margin: 10px 0 0;
+    padding: 10px 14px;
+    background: var(--blue-soft);
+    border-left: 4px solid var(--blue);
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  /* Tasks */
+  .task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .task-item {
+    border: 1px solid #e0e6de;
+    border-radius: 14px;
+    padding: 14px 16px;
+    background: #fafbf9;
+    break-inside: avoid;
+  }
+  .task-q {
+    margin: 0 0 10px;
+    font-weight: 700;
+    font-size: 15.5px;
+    color: var(--ink);
+  }
+  .task-q .tnum {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 13px;
+    margin-right: 8px;
+  }
+  .task-input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .task-input {
+    border: 1.5px solid #c5cfc5;
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    width: 120px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .task-select {
+    border: 1.5px solid #c5cfc5;
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-family: inherit;
+    font-size: 14.5px;
+    background: #fff;
+    color: var(--ink);
+    min-width: 220px;
+  }
+  .unit {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .feedback {
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 8px;
+    display: none;
+  }
+  .feedback.ok { display: block; color: #166534; }
+  .feedback.err { display: block; color: #b91c1c; }
+
+  /* Write lines (only visible in print!) */
+  .write-lines {
+    display: none;
+    margin-top: 10px;
+  }
+  .write-line {
+    border-bottom: 1px dashed #8a948e;
+    height: 22px;
+  }
+
+  /* Solution section */
+  .solution-section {
+    display: none;
+    background: var(--white);
+    border: 2px solid var(--accent);
+    border-radius: 20px;
+    padding: 20px 22px;
+    margin-top: 20px;
+  }
+  .solution-section.visible { display: block; }
+  .solution-section h2 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    margin: 0 0 12px;
+    color: var(--accent);
+  }
+  .sol-item {
+    border-left: 3px solid var(--accent);
+    padding: 6px 12px;
+    margin-bottom: 12px;
+    background: #f5fbf7;
+    border-radius: 0 10px 10px 0;
+    break-inside: avoid;
+  }
+  .sol-item strong { color: var(--ink); }
+  .sol-item p { margin: 4px 0 0; font-size: 14.5px; color: #2f423d; }
+
+  .score-box {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .builder-panel {
+    background: #f4f7f2;
+    border: 1px solid #d6dfd6;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 14.5px;
+  }
+
+  .footer-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  /* Print Styles */
+  @media print {
+    @page { size: A4 portrait; margin: 12mm 13mm; }
+    body { background: #fff; color: #000; font-size: 11pt; }
+    .page { max-width: 100%; padding: 0; }
+    .no-print, .toolbar, .controls, .track-box, .phase-note, .feedback, .footer-nav, .task-check-btn, .builder-panel {
+      display: none !important;
+    }
+    .print-meta { display: flex; }
+    .hero, .card {
+      box-shadow: none;
+      border: 1px solid #bbb;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      break-inside: avoid;
+    }
+    .svg-wrap { border: 1px solid #bbb; background: #fff; padding: 4px; }
+    .task-input, .task-select { display: none; }
+    .write-lines { display: block; }
+    .task-item { background: #fff; border: 1px solid #ccc; padding: 9px 11px; }
+    .task-item .unit { display: none; }
+    body.print-with-solutions .solution-section {
+      display: block !important;
+      page-break-before: always;
+      border: 1.5px solid #222;
+      margin-top: 0;
+    }
+    body:not(.print-with-solutions) .solution-section {
+      display: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="toolbar no-print">
+      <div class="toolbar-left">
+        <a class="btn" href="index.html">← Alle 10 Beispiele</a>
+        <span class="score-box" id="scoreBox"></span>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn" type="button" id="toggleSolBtn">Lösung zeigen</button>
+        <button class="btn btn-soft" type="button" id="printSheetBtn">Arbeitsblatt drucken</button>
+        <button class="btn btn-primary" type="button" id="printSolBtn">Mit Lösung drucken</button>
+      </div>
+    </div>
+
+    <div class="print-meta">
+      <div><strong>Name:</strong><span></span></div>
+      <div><strong>Klasse:</strong><span style="min-width:70px"></span></div>
+      <div><strong>Datum:</strong><span style="min-width:95px"></span></div>
+    </div>
+
+    <header class="hero">
+      <div class="badges" id="badges"></div>
+      <h1 id="pageTitle"></h1>
+      <p class="story" id="storyText"></p>
+    </header>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 id="diagramHeading">Zeit-Weg-Diagramm s(t)</h2>
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" type="button" id="toggleTriangleBtn">Steigungsdreieck</button>
+          <button class="btn" type="button" id="togglePlayBtn">▶ Abspielen</button>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="chart" viewBox="0 0 760 360" aria-label="Interaktives Zeit-Weg-Diagramm"></svg>
+      </div>
+
+      <div id="builderMount"></div>
+
+      <div class="track-box no-print" id="trackBox"></div>
+
+      <div class="controls no-print" id="controlsBox">
+        <div class="slider-wrap">
+          <label for="timeSlider">
+            <span>Zeitpunkt t wählen</span>
+            <strong id="sliderVal">0</strong>
+          </label>
+          <input type="range" id="timeSlider" min="0" max="10" step="0.1" value="0" />
+        </div>
+      </div>
+
+      <div class="readouts no-print" id="readoutsBox"></div>
+      <p class="phase-note no-print" id="phaseNote"></p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Aufgaben</h2>
+        <button class="btn btn-accent no-print" type="button" id="checkAllBtn">Antworten prüfen</button>
+      </div>
+      <div class="task-list" id="taskList"></div>
+    </section>
+
+    <section class="solution-section" id="solutionSection">
+      <h2>Lösungsteil – Zielbremsung</h2>
+      <div id="solutionList"></div>
+    </section>
+
+    <nav class="footer-nav no-print" id="footerNav"></nav>
+  </div>
+
+  <script>
+    const DATA = {"file": "08-ski-zielbremsung.html", "num": "08", "title": "Ski-Slalom: Reaktionszeit & Zielbremsung", "shortTitle": "Zielbremsung", "level": "1. Oberstufe · Klassiker", "tags": [{"text": "Ski / Racing", "cls": "amber"}, {"text": "Verzögerung (a < 0)", "cls": "coral"}], "story": "Nach dem Zieltor eines Riesenslaloms rast eine Läuferin mit <strong>20 m/s (72 km/h)</strong> ein. Erst nach <strong>1 s Reaktionszeit</strong> kantet sie voll zum Schwungstopp ein (Verzögerung <strong>a = −5 m/s²</strong>) bis sie steht.", "tMax": 6, "tTick": 1, "tStep": 0.1, "tUnit": "s", "tLabel": "Zeit t (in s)", "sMax": 70, "sTick": 10, "sUnit": "m", "sLabel": "Auslaufweg s (in m)", "vUnit": "m/s", "initialT": 1, "triangle": {"t0": 0, "s0": 0, "t1": 1, "s1": 20}, "series": [{"name": "Läuferin", "color": "#d85c3b", "icon": "🎿", "segments": [{"t0": 0, "t1": 1, "s0": 0, "s1": 20, "label": "Reaktionszeit (0–1 s): ungebremstes Gleiten mit 20 m/s."}, {"type": "quad", "t0": 1, "t1": 5, "s0": 20, "s1": 60, "v0": 20, "a": -5, "label": "Bremsphase (1–5 s): Die Kurve flacht ab bis zum Stillstand."}, {"t0": 5, "t1": 6, "s0": 60, "s1": 60, "label": "Stillstand (ab 5 s): Die Skier stehen bei 60 m."}]}], "tasks": [{"q": "Wie weit gleitet sie in der 1 Sekunde Reaktionszeit?", "answer": 20, "tol": 0.5, "unit": "m", "hint": "s_R = v · t_R.", "solAnswer": "20 m", "solSteps": "s_R = 20 m/s · 1 s = 20 m."}, {"q": "Wie lange dauert der reine Bremsvorgang bis zum Stillstand?", "answer": 4, "tol": 0.2, "unit": "s", "hint": "t_B = v₀ ÷ |a|.", "solAnswer": "4 s", "solSteps": "t_B = 20 / 5 = 4 s (Stillstand bei t = 1 + 4 = 5 s)."}, {"q": "Wie lang ist der gesamte Auslaufweg (Reaktion + Bremsweg)?", "answer": 60, "tol": 1, "unit": "m", "hint": "Lies das waagrechte Ende ab.", "solAnswer": "60 m", "solSteps": "s_B = 0,5 · 5 · 4² = 40 m ⇒ s_gesamt = 20 + 40 = 60 m."}, {"q": "Warum wird die Kurve zwischen 1 s und 5 s immer flacher?", "type": "choice", "options": ["Weil das Tempo beim Bremsen sinkt", "Weil sie rückwärts fährt", "Weil der Weg kleiner wird"], "answerIdx": 0, "solAnswer": "Weil das Tempo beim Bremsen sinkt", "solSteps": "Geringere Geschwindigkeit = flachere Steigung bis waagrecht bei v = 0."}], "prevFile": "07-skigebiet-gondel-abfahrt.html", "nextFile": "09-triathlon-rennen.html"};
+
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.getElementById("chart");
+    const PAD = { left: 74, right: 32, top: 28, bottom: 54 };
+    const W = 760, H = 360;
+    const PW = W - PAD.left - PAD.right;
+    const PH = H - PAD.top - PAD.bottom;
+
+    function sx(t) { return PAD.left + (t / DATA.tMax) * PW; }
+    function sy(s) { return PAD.top + PH - (s / DATA.sMax) * PH; }
+    function invT(px) { return Math.max(0, Math.min(DATA.tMax, ((px - PAD.left) / PW) * DATA.tMax)); }
+    function invS(py) { return Math.max(0, Math.min(DATA.sMax, ((PAD.top + PH - py) / PH) * DATA.sMax)); }
+
+    function el(tag, attrs, parent) {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function fmt(n, digits = 1) {
+      return Number(n).toLocaleString("de-AT", { minimumFractionDigits: 0, maximumFractionDigits: digits });
+    }
+
+    // Eval piecewise series (linear or quadratic)
+    function evalSeries(series, t) {
+      const segs = series.segments;
+      for (const seg of segs) {
+        if (t >= seg.t0 - 1e-9 && t <= seg.t1 + 1e-9) {
+          const dt = t - seg.t0;
+          if (seg.type === "quad") {
+            const s = seg.s0 + seg.v0 * dt + 0.5 * seg.a * dt * dt;
+            const v = seg.v0 + seg.a * dt;
+            return { s, v, label: seg.label };
+          }
+          const v = (seg.s1 - seg.s0) / (seg.t1 - seg.t0);
+          return { s: seg.s0 + v * dt, v, label: seg.label };
+        }
+      }
+      const last = segs[segs.length - 1];
+      return { s: last.s1, v: 0, label: last.label };
+    }
+
+    // State
+    let currentT = DATA.initialT ?? 0;
+    let showTriangle = false;
+    let playing = false;
+    let rafId = null;
+    let lastTs = null;
+    let solVisible = false;
+
+    // Builder mode state (Example 10)
+    let builderPts = DATA.builder ? DATA.builder.initialPoints.map(p => ({ ...p })) : null;
+    let builderChecked = false;
+    let draggingIdx = -1;
+
+    // Populate header & badges
+    document.getElementById("pageTitle").textContent = `${DATA.num}. ${DATA.title}`;
+    document.getElementById("storyText").innerHTML = DATA.story;
+    document.getElementById("diagramHeading").textContent = DATA.diagramTitle || `Zeit-Weg-Diagramm s(t)`;
+
+    const badgesEl = document.getElementById("badges");
+    badgesEl.innerHTML = `<span class="badge">${DATA.level}</span>` +
+      DATA.tags.map(t => `<span class="badge ${t.cls || 'blue'}">${t.text}</span>`).join("");
+
+    // Slider config
+    const slider = document.getElementById("timeSlider");
+    slider.min = 0;
+    slider.max = DATA.tMax;
+    slider.step = DATA.tStep || 0.1;
+    slider.value = currentT;
+
+    // Track box
+    const trackBox = document.getElementById("trackBox");
+    if (DATA.builder) {
+      trackBox.style.display = "none";
+      document.getElementById("controlsBox").style.display = "none";
+      document.getElementById("readoutsBox").style.display = "none";
+      document.getElementById("togglePlayBtn").style.display = "none";
+      document.getElementById("toggleTriangleBtn").style.display = "none";
+      svg.classList.add("interactive");
+      const bm = document.getElementById("builderMount");
+      bm.innerHTML = `<div class="builder-panel no-print">
+        <span id="builderMsg"><strong>So geht's:</strong> Ziehe die 5 violetten Punkte im Diagramm so zurecht, dass sie genau zum Fahrbericht passen!</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-accent" type="button" id="checkBuilderBtn">Kurve prüfen</button>
+          <button class="btn" type="button" id="resetBuilderBtn">Zurücksetzen</button>
+        </div>
+      </div>`;
+    } else {
+      trackBox.innerHTML = `<div class="track-label"><span>Start (0 ${DATA.sUnit})</span><span>Bewegung live auf der Strecke</span><span>${DATA.sMax} ${DATA.sUnit}</span></div>` +
+        DATA.series.map((ser, i) => `
+          <div class="track-lane">
+            <div class="track-marker ${i === 1 ? 'second' : ''}" id="marker-${i}">${ser.icon}</div>
+          </div>`).join("");
+    }
+
+    // Build SVG
+    function draw() {
+      svg.innerHTML = "";
+      // Grid
+      for (let t = 0; t <= DATA.tMax + 1e-6; t += DATA.tTick) {
+        const x = sx(t);
+        el("line", { x1: x, y1: PAD.top, x2: x, y2: PAD.top + PH, stroke: "#e2e7e0", "stroke-width": t === 0 ? 2 : 1 }, svg);
+        const tx = el("text", { x, y: PAD.top + PH + 22, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: "#4c5e59" }, svg);
+        tx.textContent = fmt(t, 1);
+      }
+      for (let s = 0; s <= DATA.sMax + 1e-6; s += DATA.sTick) {
+        const y = sy(s);
+        el("line", { x1: PAD.left, y1: y, x2: PAD.left + PW, y2: y, stroke: "#e2e7e0", "stroke-width": s === 0 ? 2 : 1 }, svg);
+        const ty = el("text", { x: PAD.left - 10, y: y + 5, "text-anchor": "end", "font-size": 13, "font-weight": 700, fill: "#4c5e59" }, svg);
+        ty.textContent = fmt(s, 1);
+      }
+
+      // Axes
+      el("line", { x1: PAD.left, y1: PAD.top + PH, x2: PAD.left + PW + 10, y2: PAD.top + PH, stroke: "#182d2b", "stroke-width": 2.4 }, svg);
+      el("line", { x1: PAD.left, y1: PAD.top - 10, x2: PAD.left, y2: PAD.top + PH, stroke: "#182d2b", "stroke-width": 2.4 }, svg);
+      const axX = el("text", { x: PAD.left + PW, y: H - 10, "text-anchor": "end", "font-size": 14, "font-weight": 800, fill: "#182d2b" }, svg);
+      axX.textContent = DATA.tLabel;
+      const axY = el("text", { x: 18, y: PAD.top + PH / 2, transform: `rotate(-90 18 ${PAD.top + PH / 2})`, "text-anchor": "middle", "font-size": 14, "font-weight": 800, fill: "#182d2b" }, svg);
+      axY.textContent = DATA.sLabel;
+
+      if (DATA.builder) {
+        // Show reference solution if revealed or checked
+        if (solVisible || builderChecked) {
+          const dRef = DATA.series[0].segments.map((seg, i) =>
+            `${i === 0 ? 'M' : 'L'}${sx(seg.t0).toFixed(1)},${sy(seg.s0).toFixed(1)} L${sx(seg.t1).toFixed(1)},${sy(seg.s1).toFixed(1)}`
+          ).join(" ");
+          el("path", { d: dRef, fill: "none", stroke: "#1f7a58", "stroke-width": 3.5, "stroke-dasharray": "7 5", opacity: solVisible ? 0.95 : 0.65 }, svg);
+        }
+        // User draggable polyline
+        const dUser = builderPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(p.t).toFixed(1)},${sy(p.s).toFixed(1)}`).join(" ");
+        el("path", { d: dUser, fill: "none", stroke: "#6f3fa6", "stroke-width": 4, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+        builderPts.forEach((p, idx) => {
+          const c = el("circle", {
+            cx: sx(p.t), cy: sy(p.s), r: 10,
+            fill: "#6f3fa6", stroke: "#fff", "stroke-width": 2.5,
+            style: "cursor:ns-resize"
+          }, svg);
+          c.dataset.idx = idx;
+          const lbl = el("text", { x: sx(p.t), y: sy(p.s) - 15, "text-anchor": "middle", "font-size": 12, "font-weight": 800, fill: "#4f2580" }, svg);
+          lbl.textContent = `(${fmt(p.t,0)}|${fmt(p.s,0)})`;
+        });
+        return;
+      }
+
+      // Slope triangle
+      if (showTriangle && DATA.triangle) {
+        const tr = DATA.triangle;
+        const x0 = sx(tr.t0), y0 = sy(tr.s0), x1 = sx(tr.t1), y1 = sy(tr.s1);
+        el("polygon", { points: `${x0},${y0} ${x1},${y0} ${x1},${y1}`, fill: "rgba(29,107,138,0.14)", stroke: "#1d6b8a", "stroke-width": 2, "stroke-dasharray": "5 4" }, svg);
+        const dtLbl = el("text", { x: (x0 + x1) / 2, y: y0 + 18, "text-anchor": "middle", "font-size": 13, "font-weight": 800, fill: "#144f66" }, svg);
+        dtLbl.textContent = `Δt = ${fmt(tr.t1 - tr.t0, 1)} ${DATA.tUnit}`;
+        const dsLbl = el("text", { x: x1 + 8, y: (y0 + y1) / 2 + 4, "text-anchor": "start", "font-size": 13, "font-weight": 800, fill: "#144f66" }, svg);
+        dsLbl.textContent = `Δs = ${fmt(tr.s1 - tr.s0, 1)} ${DATA.sUnit}`;
+      }
+
+      // Curves
+      DATA.series.forEach((ser) => {
+        let d = "";
+        const steps = 160;
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * DATA.tMax;
+          const pt = evalSeries(ser, t);
+          d += `${i === 0 ? "M" : "L"}${sx(t).toFixed(1)},${sy(pt.s).toFixed(1)} `;
+        }
+        el("path", { d, fill: "none", stroke: ser.color, "stroke-width": 3.8, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      });
+
+      // Intersection highlight (when solution visible)
+      if (solVisible && DATA.highlightPoint) {
+        const hp = DATA.highlightPoint;
+        el("circle", { cx: sx(hp.t), cy: sy(hp.s), r: 10, fill: "none", stroke: "#6f3fa6", "stroke-width": 3 }, svg);
+        const ht = el("text", { x: sx(hp.t) + 12, y: sy(hp.s) - 10, "font-size": 13, "font-weight": 800, fill: "#6f3fa6" }, svg);
+        ht.textContent = hp.label;
+      }
+
+      // Legend if > 1 series
+      if (DATA.series.length > 1) {
+        DATA.series.forEach((ser, i) => {
+          const lx = PAD.left + 12 + i * 210;
+          el("line", { x1: lx, y1: 16, x2: lx + 24, y2: 16, stroke: ser.color, "stroke-width": 4, "stroke-linecap": "round" }, svg);
+          const lt = el("text", { x: lx + 30, y: 20, "font-size": 13, "font-weight": 700, fill: "#182d2b" }, svg);
+          lt.textContent = ser.name;
+        });
+      }
+
+      // Current time vertical cursor (screen only)
+      const cx = sx(currentT);
+      const cursorLine = el("line", { x1: cx, y1: PAD.top, x2: cx, y2: PAD.top + PH, stroke: "#64756f", "stroke-width": 1.6, "stroke-dasharray": "4 4", class: "no-print" }, svg);
+      cursorLine.setAttribute("class", "no-print");
+
+      DATA.series.forEach((ser, i) => {
+        const pt = evalSeries(ser, currentT);
+        const dot = el("circle", { cx: sx(currentT), cy: sy(pt.s), r: 7, fill: ser.color, stroke: "#fff", "stroke-width": 2.5, class: "no-print" }, svg);
+        dot.setAttribute("class", "no-print");
+        const m = document.getElementById(`marker-${i}`);
+        if (m) m.style.left = `${Math.max(4, Math.min(96, (pt.s / DATA.sMax) * 100))}%`;
+      });
+
+      // Readouts
+      document.getElementById("sliderVal").textContent = `${fmt(currentT, 1)} ${DATA.tUnit}`;
+      const rb = document.getElementById("readoutsBox");
+      rb.innerHTML = DATA.series.map((ser) => {
+        const pt = evalSeries(ser, currentT);
+        return `
+          <div class="readout"><span>Ort (${ser.name})</span><strong style="color:${ser.color}">${fmt(pt.s, 1)} ${DATA.sUnit}</strong></div>
+          <div class="readout"><span>Geschwindigkeit</span><strong>${fmt(pt.v, 2)} ${DATA.vUnit}</strong></div>`;
+      }).join("");
+
+      const p0 = evalSeries(DATA.series[0], currentT);
+      document.getElementById("phaseNote").innerHTML = `<strong>Abschnitt bei t = ${fmt(currentT, 1)} ${DATA.tUnit}:</strong> ${p0.label}`;
+    }
+
+    // Builder pointer interaction
+    if (DATA.builder) {
+      svg.addEventListener("pointerdown", (e) => {
+        const target = e.target;
+        if (target && target.dataset && target.dataset.idx !== undefined) {
+          draggingIdx = Number(target.dataset.idx);
+          svg.setPointerCapture(e.pointerId);
+        }
+      });
+      svg.addEventListener("pointermove", (e) => {
+        if (draggingIdx < 0) return;
+        const rect = svg.getBoundingClientRect();
+        const py = ((e.clientY - rect.top) / rect.height) * H;
+        const sSnap = Math.round(invS(py) / DATA.builder.snapS) * DATA.builder.snapS;
+        builderPts[draggingIdx].s = Math.max(0, Math.min(DATA.sMax, sSnap));
+        draw();
+      });
+      svg.addEventListener("pointerup", () => { draggingIdx = -1; });
+      svg.addEventListener("pointercancel", () => { draggingIdx = -1; });
+
+      document.getElementById("checkBuilderBtn").addEventListener("click", () => {
+        builderChecked = true;
+        const target = DATA.builder.targetPoints;
+        let ok = 0;
+        builderPts.forEach((p, i) => {
+          if (Math.abs(p.s - target[i].s) <= DATA.builder.tol) ok++;
+        });
+        document.getElementById("builderMsg").innerHTML = ok === target.length
+          ? `<strong style="color:#166534">Perfekt! Alle ${ok}/${target.length} Punkte stimmen exakt mit der Fahrt überein.</strong>`
+          : `<strong style="color:#b91c1c">${ok} von ${target.length} Punkten stimmen schon.</strong> Die grün gestrichelte Linie zeigt den richtigen Verlauf.`;
+        draw();
+      });
+      document.getElementById("resetBuilderBtn").addEventListener("click", () => {
+        builderPts = DATA.builder.initialPoints.map(p => ({ ...p }));
+        builderChecked = false;
+        document.getElementById("builderMsg").innerHTML = `<strong>So geht's:</strong> Ziehe die 5 violetten Punkte im Diagramm so zurecht, dass sie genau zum Fahrbericht passen!`;
+        draw();
+      });
+    }
+
+    // Build Tasks & Solutions
+    const taskList = document.getElementById("taskList");
+    const solList = document.getElementById("solutionList");
+
+    DATA.tasks.forEach((task, i) => {
+      const div = document.createElement("div");
+      div.className = "task-item";
+      let inputHtml = "";
+      if (task.type === "choice") {
+        inputHtml = `<select class="task-select" id="inp-${i}"><option value="">– bitte wählen –</option>` +
+          task.options.map((opt, idx) => `<option value="${idx}">${opt}</option>`).join("") +
+          `</select>`;
+      } else {
+        inputHtml = `<input class="task-input" type="text" inputmode="decimal" id="inp-${i}" placeholder="Wert …" />` +
+          `<span class="unit">${task.unit || ""}</span>`;
+      }
+      div.innerHTML = `
+        <p class="task-q"><span class="tnum">${i + 1}</span>${task.q}</p>
+        <div class="task-input-row">${inputHtml}</div>
+        <div class="feedback" id="fb-${i}"></div>
+        <div class="write-lines">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>`;
+      taskList.appendChild(div);
+
+      const sdiv = document.createElement("div");
+      sdiv.className = "sol-item";
+      sdiv.innerHTML = `<strong>Aufgabe ${i + 1}: ${task.solAnswer}</strong><p>${task.solSteps}</p>`;
+      solList.appendChild(sdiv);
+    });
+
+    // Check answers
+    document.getElementById("checkAllBtn").addEventListener("click", () => {
+      let score = 0;
+      DATA.tasks.forEach((task, i) => {
+        const inp = document.getElementById(`inp-${i}`);
+        const fb = document.getElementById(`fb-${i}`);
+        const val = (inp.value || "").trim().replace(",", ".");
+        if (val === "") {
+          fb.className = "feedback err";
+          fb.textContent = "Bitte noch einen Wert eingeben oder auswählen.";
+          return;
+        }
+        let ok = false;
+        if (task.type === "choice") {
+          ok = Number(val) === task.answerIdx;
+        } else {
+          const num = Number(val);
+          ok = !Number.isNaN(num) && Math.abs(num - task.answer) <= (task.tol ?? 0.15);
+        }
+        if (ok) {
+          score++;
+          fb.className = "feedback ok";
+          fb.textContent = `Richtig! ${task.solAnswer}`;
+        } else {
+          fb.className = "feedback err";
+          fb.textContent = `Noch nicht ganz. Tipp: ${task.hint || "Nutze das Diagramm oder blende das Steigungsdreieck ein."}`;
+        }
+      });
+      document.getElementById("scoreBox").textContent = `${score} / ${DATA.tasks.length} richtig`;
+    });
+
+    // Controls events
+    slider.addEventListener("input", (e) => {
+      currentT = Number(e.target.value);
+      draw();
+    });
+
+    document.getElementById("toggleTriangleBtn").addEventListener("click", (e) => {
+      showTriangle = !showTriangle;
+      e.currentTarget.classList.toggle("btn-active", showTriangle);
+      draw();
+    });
+
+    document.getElementById("toggleSolBtn").addEventListener("click", (e) => {
+      solVisible = !solVisible;
+      document.getElementById("solutionSection").classList.toggle("visible", solVisible);
+      e.currentTarget.textContent = solVisible ? "Lösung verbergen" : "Lösung zeigen";
+      e.currentTarget.classList.toggle("btn-active", solVisible);
+      draw();
+    });
+
+    document.getElementById("togglePlayBtn").addEventListener("click", (e) => {
+      playing = !playing;
+      e.currentTarget.textContent = playing ? "⏸ Pause" : "▶ Abspielen";
+      if (playing) {
+        if (currentT >= DATA.tMax - 0.05) currentT = 0;
+        lastTs = null;
+        rafId = requestAnimationFrame(tick);
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+      }
+    });
+
+    function tick(ts) {
+      if (!playing) return;
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+      currentT += dt * (DATA.tMax / 8);
+      if (currentT >= DATA.tMax) {
+        currentT = DATA.tMax;
+        playing = false;
+        document.getElementById("togglePlayBtn").textContent = "▶ Abspielen";
+      }
+      slider.value = currentT;
+      draw();
+      if (playing) rafId = requestAnimationFrame(tick);
+    }
+
+    // Print buttons
+    document.getElementById("printSheetBtn").addEventListener("click", () => {
+      document.body.classList.remove("print-with-solutions");
+      window.print();
+    });
+    document.getElementById("printSolBtn").addEventListener("click", () => {
+      document.body.classList.add("print-with-solutions");
+      window.print();
+    });
+
+    // Prev / Next nav
+    const fnav = document.getElementById("footerNav");
+    fnav.innerHTML =
+      (DATA.prevFile ? `<a class="btn" href="${DATA.prevFile}">← Vorheriges Beispiel</a>` : `<span></span>`) +
+      (DATA.nextFile ? `<a class="btn btn-primary" href="${DATA.nextFile}">Nächstes Beispiel →</a>` : `<a class="btn btn-primary" href="index.html">Zur Übersicht</a>`);
+
+    draw();
+  </script>
+</body>
+</html>

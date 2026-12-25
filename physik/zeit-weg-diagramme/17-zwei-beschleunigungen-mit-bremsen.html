@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>17. Zwei Beschleunigungen + Bremsweg auf 0 – v(t)-Diagramm</title>
+  <style>
+    :root {
+      --paper: #f8f7f2; --white: #ffffff; --ink: #182d2b; --ink-soft: #4c5e59;
+      --line: #d6dfd6; --accent: #1f7a58; --accent-soft: #e3f4ec;
+      --coral: #d85c3b; --coral-soft: #fbe8e2; --blue: #1d6b8a; --blue-soft: #e2f1f7;
+      --purple: #6f3fa6; --purple-soft: #efe7f8; --amber: #a36a0d; --amber-soft: #fdf3d7;
+      --font-display: "Manrope", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      --font-body: "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+    .page { max-width: 960px; margin: 0 auto; padding: 24px 20px 64px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(24,45,43,.05); }
+    .toolbar-left, .toolbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--white); color: var(--ink); padding: 8px 13px; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .btn:hover { background: #f0f4ef; }
+    .btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-soft { background: var(--accent-soft); color: #144e38; border-color: #b4dec8; }
+    .btn-active { background: var(--blue-soft); color: #144f66; border-color: #8fc3d7; }
+    .print-meta { display: none; border-bottom: 2px solid #222; padding-bottom: 8px; margin-bottom: 14px; justify-content: space-between; font-size: 13px; gap: 20px; }
+    .print-meta span { border-bottom: 1px solid #666; display: inline-block; min-width: 140px; height: 16px; margin-left: 6px; }
+    .hero, .card { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 22px 24px; margin-bottom: 16px; box-shadow: 0 10px 30px rgba(24,45,43,.04); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge { font-size: 12px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+    .badge.coral { background: var(--coral-soft); color: var(--coral); }
+    .badge.blue { background: var(--blue-soft); color: var(--blue); }
+    .badge.purple { background: var(--purple-soft); color: var(--purple); }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); }
+    h1 { font-family: var(--font-display); font-size: clamp(24px, 3.2vw, 32px); line-height: 1.15; margin: 0 0 8px; letter-spacing: -.5px; }
+    .story { margin: 0; color: var(--ink-soft); font-size: 16px; }
+    .story strong { color: var(--ink); }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .card-head h2 { font-family: var(--font-display); font-size: 19px; margin: 0; }
+    .tabs { display: inline-flex; background: #f2f5f0; border: 1px solid var(--line); border-radius: 11px; padding: 3px; gap: 4px; }
+    .tabs button { border: 0; background: transparent; color: var(--ink-soft); padding: 6px 12px; border-radius: 8px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .tabs button.active { background: var(--white); color: var(--ink); box-shadow: 0 2px 6px rgba(24,45,43,.08); }
+    .svg-wrap { width: 100%; background: #fafbf9; border: 1px solid #e2e7e0; border-radius: 14px; padding: 8px; }
+    .svg-wrap svg { width: 100%; height: auto; display: block; }
+    .track-box { margin-top: 12px; background: #f4f7f2; border: 1px solid #dde4da; border-radius: 12px; padding: 12px 14px; }
+    .track-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--ink-soft); margin-bottom: 8px; text-transform: uppercase; }
+    .track-lane { position: relative; height: 30px; background: #e7ede5; border-radius: 999px; }
+    .track-marker { position: absolute; top: 50%; transform: translate(-50%, -50%); height: 24px; padding: 0 8px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(24,45,43,.2); }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #e6ece5; }
+    .slider-wrap { flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; }
+    .slider-wrap label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); height: 7px; cursor: pointer; }
+    .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+    .readout { background: #f5f7f3; border: 1px solid #e0e6de; border-radius: 12px; padding: 10px 12px; }
+    .readout span { display: block; font-size: 12px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; }
+    .readout strong { font-family: var(--font-display); font-size: 18px; }
+    .aha { margin: 12px 0 0; padding: 11px 14px; background: var(--blue-soft); border-left: 4px solid var(--blue); border-radius: 10px; font-size: 14.5px; }
+    .task-list { display: flex; flex-direction: column; gap: 14px; }
+    .task-item { border: 1px solid #e0e6de; border-radius: 14px; padding: 14px 16px; background: #fafbf9; break-inside: avoid; }
+    .task-q { margin: 0 0 10px; font-weight: 700; font-size: 15.5px; }
+    .tnum { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 7px; background: var(--ink); color: #fff; font-size: 13px; margin-right: 8px; }
+    .task-input-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .task-input { border: 1.5px solid #c5cfc5; border-radius: 9px; padding: 8px 11px; font-family: inherit; font-size: 15px; font-weight: 700; width: 120px; background: #fff; }
+    .unit { font-size: 14.5px; font-weight: 700; color: var(--ink-soft); }
+    .feedback { font-size: 14px; font-weight: 700; margin-top: 8px; display: none; }
+    .feedback.ok { display: block; color: #166534; }
+    .feedback.err { display: block; color: #b91c1c; }
+    .write-lines { display: none; margin-top: 10px; }
+    .write-line { border-bottom: 1px dashed #8a948e; height: 22px; }
+    .solution-section { display: none; background: var(--white); border: 2px solid var(--accent); border-radius: 20px; padding: 20px 22px; margin-top: 20px; }
+    .solution-section.visible { display: block; }
+    .solution-section h2 { font-family: var(--font-display); font-size: 20px; margin: 0 0 12px; color: var(--accent); }
+    .sol-item { border-left: 3px solid var(--accent); padding: 7px 12px; margin-bottom: 12px; background: #f5fbf7; border-radius: 0 10px 10px 0; break-inside: avoid; }
+    .sol-item p { margin: 4px 0 0; font-size: 14.5px; color: #2f423d; }
+    .score-box { font-size: 15px; font-weight: 800; color: var(--accent); }
+    .footer-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm 13mm; }
+      body { background: #fff; color: #000; font-size: 11pt; }
+      .page { max-width: 100%; padding: 0; }
+      .no-print, .toolbar, .controls, .track-box, .feedback, .footer-nav, .tabs { display: none !important; }
+      .print-meta { display: flex; }
+      .hero, .card { box-shadow: none; border: 1px solid #bbb; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+      .task-input, .unit { display: none; }
+      .write-lines { display: block; }
+      body.print-with-solutions .solution-section { display: block !important; page-break-before: always; border: 1.5px solid #222; margin-top: 0; }
+      body:not(.print-with-solutions) .solution-section { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="toolbar no-print">
+      <div class="toolbar-left">
+        <a class="btn" href="index.html">← Alle Beispiele</a>
+        <span class="score-box" id="scoreBox"></span>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn" type="button" id="toggleSolBtn">Lösung zeigen</button>
+        <button class="btn btn-soft" type="button" id="printSheetBtn">Arbeitsblatt drucken</button>
+        <button class="btn btn-primary" type="button" id="printSolBtn">Mit Lösung drucken</button>
+      </div>
+    </div>
+
+    <div class="print-meta">
+      <div><strong>Name:</strong><span></span></div>
+      <div><strong>Klasse:</strong><span style="min-width:70px"></span></div>
+      <div><strong>Datum:</strong><span style="min-width:95px"></span></div>
+    </div>
+
+    <header class="hero">
+      <div class="badges" id="badges"></div>
+      <h1 id="pageTitle"></h1>
+      <p class="story" id="storyText"></p>
+    </header>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 id="chartTitle">Geschwindigkeits-Zeit-Diagramm v(t)</h2>
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <div class="tabs" role="tablist">
+            <button type="button" class="active" data-mode="vt">v(t) Flächen</button>
+            <button type="button" data-mode="st">s(t) Weg-Kurve</button>
+          </div>
+          <button class="btn" type="button" id="toggleAreaBtn">Flächen beschriften</button>
+          <button class="btn" type="button" id="playBtn">▶ Abspielen</button>
+        </div>
+      </div>
+
+      <div class="svg-wrap"><svg id="chart" viewBox="0 0 760 350"></svg></div>
+
+      <div class="track-box no-print">
+        <div class="track-label"><span>Start (0 m)</span><span>Bewegung live</span><span id="trackEnd"></span></div>
+        <div class="track-lane"><div class="track-marker" id="marker"></div></div>
+      </div>
+
+      <div class="controls no-print">
+        <div class="slider-wrap">
+          <label for="tSlider"><span>Zeitpunkt t wählen</span><strong id="tVal"></strong></label>
+          <input type="range" id="tSlider" min="0" max="10" step="0.1" value="0" />
+        </div>
+      </div>
+
+      <div class="readouts no-print" id="readouts"></div>
+      <p class="aha no-print" id="ahaBox"></p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Aufgaben</h2>
+        <button class="btn btn-accent no-print" type="button" id="checkBtn">Antworten prüfen</button>
+      </div>
+      <div class="task-list" id="taskList"></div>
+    </section>
+
+    <section class="solution-section" id="solutionSection">
+      <h2>Lösungsteil – 2 Beschl. + Bremse</h2>
+      <div id="solList"></div>
+    </section>
+
+    <nav class="footer-nav no-print" id="footerNav"></nav>
+  </div>
+
+  <script>
+    const D = {"file": "17-zwei-beschleunigungen-mit-bremsen.html", "num": "17", "title": "Zwei Beschleunigungen + Bremsweg auf 0", "shortTitle": "2 Beschl. + Bremse", "icon": "🏎️", "tags": [{"text": "1. Oberstufe · Mittel–Schwer", "cls": "coral"}, {"text": "3 Dreiecke + 1 Rechteck", "cls": "purple"}, {"text": "Ø-Geschwindigkeit", "cls": "blue"}], "story": "Ein Sportwagen beschleunigt <strong>4 s</strong> lang von 0 auf <strong>8 m/s</strong> (a₁ = 2 m/s²), beschleunigt dann in <strong>3 s</strong> (bis t = 7 s) stärker auf <strong>20 m/s</strong> (a₂ = 4 m/s²) und bremst schließlich in <strong>5 s</strong> (bis t = 12 s) wieder auf <strong>0 m/s</strong> ab (a₃ = −4 m/s²).", "tMax": 12, "tTick": 2, "vAxisMax": 24, "vTick": 4, "sAxisMax": 120, "sTick": 20, "sTotal": 108, "vAvg": 9, "aha": "<strong>Alle 4 Teilflächen addieren:</strong> D1 (16 m) + Rechteck (24 m) + D2 (18 m) + Brems-Dreieck D3 (50 m) = <strong>108 m</strong>. Durch 12 s geteilt ergibt das genau <strong>v̄ = 9 m/s</strong>!", "segments": [{"t0": 0, "t1": 4, "v0": 0, "v1": 8}, {"t0": 4, "t1": 7, "v0": 8, "v1": 20}, {"t0": 7, "t1": 12, "v0": 20, "v1": 0}], "shapes": [{"pts": [[0, 0], [4, 0], [4, 8]], "fill": "rgba(31,122,88,0.18)", "stroke": "#1f7a58", "lx": 2.7, "ly": 2.4, "label": "D1: 16 m"}, {"pts": [[4, 0], [7, 0], [7, 8], [4, 8]], "fill": "rgba(29,107,138,0.18)", "stroke": "#1d6b8a", "lx": 5.5, "ly": 3.5, "label": "R: 24 m"}, {"pts": [[4, 8], [7, 8], [7, 20]], "fill": "rgba(111,63,166,0.18)", "stroke": "#6f3fa6", "lx": 5.9, "ly": 12.2, "label": "D2: 18 m"}, {"pts": [[7, 0], [12, 0], [7, 20]], "fill": "rgba(216,92,59,0.18)", "stroke": "#d85c3b", "lx": 8.9, "ly": 5.5, "label": "D3: 50 m"}], "tasks": [{"q": "Berechne den Weg der ersten beiden Phasen zusammen (0–7 s: D1 + R + D2).", "ans": 58, "tol": 1, "unit": "m", "hint": "16 m + (3·8 m) + (½·3·12 m)", "solAns": "58 m", "sol": "D1 = 16 m, R = 24 m, D2 = 18 m ⇒ 16 + 24 + 18 = 58 m."}, {"q": "Wie lang ist der Bremsweg D3 (7–12 s, von 20 m/s auf 0)?", "ans": 50, "tol": 1, "unit": "m", "hint": "½ · 5 s · 20 m/s", "solAns": "50 m", "sol": "D3 = ½ · 5 s · 20 m/s = 50 m."}, {"q": "Wie groß ist der Gesamtweg s über alle 12 Sekunden?", "ans": 108, "tol": 1, "unit": "m", "hint": "58 m + 50 m", "solAns": "108 m", "sol": "s = 16 + 24 + 18 + 50 = 108 m."}, {"q": "Wie hoch ist die Durchschnittsgeschwindigkeit v̄ über die gesamte Fahrt?", "ans": 9, "tol": 0.2, "unit": "m/s", "hint": "v̄ = 108 m ÷ 12 s", "solAns": "9 m/s (32,4 km/h)", "sol": "v̄ = 108 m ÷ 12 s = 9 m/s."}], "prev": "16-zwei-beschleunigungen.html", "next": null};
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.getElementById("chart");
+    const PAD = { l: 74, r: 32, t: 28, b: 52 }, W = 760, H = 350, PW = W - PAD.l - PAD.r, PH = H - PAD.t - PAD.b;
+
+    let mode = "vt", showAreas = false, solVis = false, tNow = D.tMax, playing = false, raf = null, lastTs = null;
+
+    document.getElementById("pageTitle").textContent = `${D.num}. ${D.title}`;
+    document.getElementById("storyText").innerHTML = D.story;
+    document.getElementById("badges").innerHTML = D.tags.map(t => `<span class="badge ${t.cls || ''}">${t.text}</span>`).join("");
+    document.getElementById("marker").textContent = D.icon;
+    document.getElementById("trackEnd").textContent = `${D.sTotal} m`;
+    document.getElementById("ahaBox").innerHTML = D.aha;
+    const slider = document.getElementById("tSlider");
+    slider.max = D.tMax; slider.value = tNow;
+
+    function el(tag, attrs, parent) {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+      if (parent) parent.appendChild(n);
+      return n;
+    }
+    const fmt = (n, d = 1) => Number(n).toLocaleString("de-AT", { maximumFractionDigits: d });
+
+    function evalMotion(t) {
+      let sAcc = 0;
+      for (const seg of D.segments) {
+        const dtSeg = seg.t1 - seg.t0;
+        const a = (seg.v1 - seg.v0) / dtSeg;
+        if (t >= seg.t0 && t <= seg.t1) {
+          const dt = t - seg.t0;
+          return { v: seg.v0 + a * dt, s: sAcc + seg.v0 * dt + 0.5 * a * dt * dt, a };
+        }
+        sAcc += 0.5 * (seg.v0 + seg.v1) * dtSeg;
+      }
+      const last = D.segments[D.segments.length - 1];
+      return { v: last.v1, s: D.sTotal, a: 0 };
+    }
+
+    function draw() {
+      svg.innerHTML = "";
+      const yMax = mode === "vt" ? D.vAxisMax : D.sAxisMax;
+      const yTick = mode === "vt" ? D.vTick : D.sTick;
+      const mx = (t) => PAD.l + (t / D.tMax) * PW;
+      const my = (y) => PAD.t + PH - (y / yMax) * PH;
+
+      for (let t = 0; t <= D.tMax; t += D.tTick) {
+        el("line", { x1: mx(t), y1: PAD.t, x2: mx(t), y2: PAD.t + PH, stroke: "#e2e7e0" }, svg);
+        const tx = el("text", { x: mx(t), y: PAD.t + PH + 22, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: "#4c5e59" }, svg);
+        tx.textContent = t;
+      }
+      for (let y = 0; y <= yMax; y += yTick) {
+        el("line", { x1: PAD.l, y1: my(y), x2: PAD.l + PW, y2: my(y), stroke: "#e2e7e0" }, svg);
+        const ty = el("text", { x: PAD.l - 10, y: my(y) + 5, "text-anchor": "end", "font-size": 13, "font-weight": 700, fill: "#4c5e59" }, svg);
+        ty.textContent = y;
+      }
+
+      el("line", { x1: PAD.l, y1: PAD.t + PH, x2: PAD.l + PW + 10, y2: PAD.t + PH, stroke: "#182d2b", "stroke-width": 2.4 }, svg);
+      el("line", { x1: PAD.l, y1: PAD.t - 10, x2: PAD.l, y2: PAD.t + PH, stroke: "#182d2b", "stroke-width": 2.4 }, svg);
+      const axX = el("text", { x: PAD.l + PW, y: H - 10, "text-anchor": "end", "font-size": 14, "font-weight": 800, fill: "#182d2b" }, svg);
+      axX.textContent = "Zeit t (in s)";
+      const axY = el("text", { x: 18, y: PAD.t + PH / 2, transform: `rotate(-90 18 ${PAD.t + PH / 2})`, "text-anchor": "middle", "font-size": 14, "font-weight": 800, fill: "#182d2b" }, svg);
+      axY.textContent = mode === "vt" ? "Geschwindigkeit v (in m/s)" : "Weg s (in m)";
+
+      const cur = evalMotion(tNow);
+
+      if (mode === "vt") {
+        // Colored area shapes (triangles + rectangles)
+        if (showAreas || solVis) {
+          D.shapes.forEach((sh) => {
+            const pts = sh.pts.map(([t, v]) => `${mx(t).toFixed(1)},${my(v).toFixed(1)}`).join(" ");
+            el("polygon", { points: pts, fill: sh.fill, stroke: sh.stroke, "stroke-width": 1.6, "stroke-dasharray": "4 3" }, svg);
+            const lt = el("text", { x: mx(sh.lx), y: my(sh.ly), "text-anchor": "middle", "font-size": 12.5, "font-weight": 800, fill: "#182d2b" }, svg);
+            lt.textContent = sh.label;
+          });
+        }
+        // Avg velocity dashed line
+        if (solVis) {
+          el("line", { x1: PAD.l, y1: my(D.vAvg), x2: PAD.l + PW, y2: my(D.vAvg), stroke: "#1d6b8a", "stroke-width": 2.2, "stroke-dasharray": "7 5" }, svg);
+          const av = el("text", { x: PAD.l + PW - 6, y: my(D.vAvg) - 7, "text-anchor": "end", "font-size": 13, "font-weight": 800, fill: "#1d6b8a" }, svg);
+          av.textContent = `v̄ = ${fmt(D.vAvg, 1)} m/s`;
+        }
+        // v(t) polyline
+        let d = `M${mx(D.segments[0].t0)},${my(D.segments[0].v0)}`;
+        D.segments.forEach(s => { d += ` L${mx(s.t1)},${my(s.v1)}`; });
+        el("path", { d, fill: "none", stroke: "#1f7a58", "stroke-width": 4, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+        el("line", { x1: mx(tNow), y1: PAD.t, x2: mx(tNow), y2: PAD.t + PH, stroke: "#64756f", "stroke-dasharray": "4 4", class: "no-print" }, svg);
+        el("circle", { cx: mx(tNow), cy: my(cur.v), r: 7.5, fill: "#1f7a58", stroke: "#fff", "stroke-width": 2.5, class: "no-print" }, svg);
+      } else {
+        // s(t) curve
+        let d = "";
+        for (let i = 0; i <= 160; i++) {
+          const t = (i / 160) * D.tMax;
+          const pt = evalMotion(t);
+          d += `${i === 0 ? "M" : "L"}${mx(t).toFixed(1)},${my(pt.s).toFixed(1)} `;
+        }
+        el("path", { d, fill: "none", stroke: "#6f3fa6", "stroke-width": 4, "stroke-linecap": "round" }, svg);
+        el("line", { x1: mx(tNow), y1: PAD.t, x2: mx(tNow), y2: PAD.t + PH, stroke: "#64756f", "stroke-dasharray": "4 4", class: "no-print" }, svg);
+        el("circle", { cx: mx(tNow), cy: my(cur.s), r: 7.5, fill: "#6f3fa6", stroke: "#fff", "stroke-width": 2.5, class: "no-print" }, svg);
+      }
+
+      document.getElementById("tVal").textContent = `${fmt(tNow, 1)} s`;
+      document.getElementById("marker").style.left = `${Math.max(4, Math.min(96, (cur.s / D.sTotal) * 100))}%`;
+      document.getElementById("readouts").innerHTML = `
+        <div class="readout"><span>Zeit t</span><strong>${fmt(tNow, 1)} s</strong></div>
+        <div class="readout"><span>Tempo v(t)</span><strong style="color:#1f7a58">${fmt(cur.v, 1)} m/s</strong></div>
+        <div class="readout"><span>Weg bisher s(t)</span><strong style="color:#6f3fa6">${fmt(cur.s, 1)} m</strong></div>
+        <div class="readout"><span>Ø-Tempo bis t</span><strong style="color:#1d6b8a">${tNow > 0 ? fmt(cur.s / tNow, 1) : "0"} m/s</strong></div>`;
+    }
+
+    const tList = document.getElementById("taskList"), sList = document.getElementById("solList");
+    D.tasks.forEach((t, i) => {
+      const div = document.createElement("div"); div.className = "task-item";
+      div.innerHTML = `<p class="task-q"><span class="tnum">${i + 1}</span>${t.q}</p>
+        <div class="task-input-row"><input class="task-input" id="inp-${i}" type="text" inputmode="decimal" placeholder="Wert …" /><span class="unit">${t.unit}</span></div>
+        <div class="feedback" id="fb-${i}"></div>
+        <div class="write-lines"><div class="write-line"></div><div class="write-line"></div></div>`;
+      tList.appendChild(div);
+      const sd = document.createElement("div"); sd.className = "sol-item";
+      sd.innerHTML = `<strong>Aufgabe ${i + 1}: ${t.solAns}</strong><p>${t.sol}</p>`;
+      sList.appendChild(sd);
+    });
+
+    document.getElementById("checkBtn").addEventListener("click", () => {
+      let okCount = 0;
+      D.tasks.forEach((t, i) => {
+        const val = Number((document.getElementById(`inp-${i}`).value || "").trim().replace(",", "."));
+        const fb = document.getElementById(`fb-${i}`);
+        if (!Number.isNaN(val) && Math.abs(val - t.ans) <= t.tol) {
+          okCount++; fb.className = "feedback ok"; fb.textContent = `Richtig! ${t.solAns}`;
+        } else {
+          fb.className = "feedback err"; fb.textContent = `Tipp: ${t.hint}`;
+        }
+      });
+      document.getElementById("scoreBox").textContent = `${okCount} / ${D.tasks.length} richtig`;
+    });
+
+    document.querySelectorAll(".tabs button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        document.getElementById("chartTitle").textContent = mode === "vt" ? "Geschwindigkeits-Zeit-Diagramm v(t)" : "Weg-Zeit-Diagramm s(t)";
+        draw();
+      });
+    });
+
+    document.getElementById("toggleAreaBtn").addEventListener("click", (e) => {
+      showAreas = !showAreas;
+      e.currentTarget.classList.toggle("btn-active", showAreas);
+      draw();
+    });
+    document.getElementById("toggleSolBtn").addEventListener("click", (e) => {
+      solVis = !solVis;
+      document.getElementById("solutionSection").classList.toggle("visible", solVis);
+      e.currentTarget.textContent = solVis ? "Lösung verbergen" : "Lösung zeigen";
+      e.currentTarget.classList.toggle("btn-active", solVis);
+      draw();
+    });
+    slider.addEventListener("input", (e) => { tNow = Number(e.target.value); draw(); });
+    document.getElementById("playBtn").addEventListener("click", (e) => {
+      playing = !playing; e.currentTarget.textContent = playing ? "⏸ Pause" : "▶ Abspielen";
+      if (playing) { if (tNow >= D.tMax - 0.05) tNow = 0; lastTs = null; raf = requestAnimationFrame(tick); }
+      else if (raf) cancelAnimationFrame(raf);
+    });
+    function tick(ts) {
+      if (!playing) return;
+      if (lastTs === null) lastTs = ts;
+      tNow += Math.min((ts - lastTs) / 1000, 0.05) * (D.tMax / 7); lastTs = ts;
+      if (tNow >= D.tMax) { tNow = D.tMax; playing = false; document.getElementById("playBtn").textContent = "▶ Abspielen"; }
+      slider.value = tNow; draw();
+      if (playing) raf = requestAnimationFrame(tick);
+    }
+    document.getElementById("printSheetBtn").addEventListener("click", () => { document.body.classList.remove("print-with-solutions"); window.print(); });
+    document.getElementById("printSolBtn").addEventListener("click", () => { document.body.classList.add("print-with-solutions"); window.print(); });
+
+    document.getElementById("footerNav").innerHTML =
+      `<a class="btn" href="${D.prev}">← Vorheriges Beispiel</a>` +
+      (D.next ? `<a class="btn btn-primary" href="${D.next}">Nächstes Beispiel →</a>` : `<a class="btn btn-primary" href="index.html">Zur Übersicht →</a>`);
+
+    draw();
+  </script>
+</body>
+</html>

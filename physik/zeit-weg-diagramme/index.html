@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zeit-Weg-Diagramme – 10 Sport-Beispiele (1. Oberstufe)</title>
+  <style>
+    :root {
+      --paper: #f8f7f2;
+      --white: #fff;
+      --ink: #182d2b;
+      --soft: #4c5e59;
+      --line: #d6dfd6;
+      --accent: #1f7a58;
+      --accent-soft: #e3f4ec;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "DM Sans", "Segoe UI", system-ui, sans-serif;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+
+    .kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    h1 {
+      font-family: "Manrope", "Avenir Next", system-ui, sans-serif;
+      font-size: clamp(30px, 4vw, 44px);
+      margin: 8px 0 12px;
+      letter-spacing: -1px;
+    }
+
+    .lead {
+      font-size: 17px;
+      color: var(--soft);
+      max-width: 65ch;
+      margin: 0 0 28px;
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .card-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px;
+      transition: transform .15s, border-color .15s, box-shadow .15s;
+    }
+
+    .card-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 26px rgba(24, 45, 43, .07);
+    }
+
+    .card-num {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-family: "Manrope", system-ui, sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      color: var(--soft);
+      margin-bottom: 4px;
+    }
+
+    h3 {
+      font-family: "Manrope", system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .card-tags span {
+      font-size: 12px;
+      font-weight: 600;
+      background: #f2f5f0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: var(--soft);
+    }
+
+    .arrow {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .note {
+      margin-top: 26px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 14.5px;
+      color: var(--soft);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="kicker">Physik · 1. Oberstufe · 17 Beispiele (inkl. Druck &amp; Lösungsteil)</div>
+    <h1>17 interaktive Bewegungs-Diagramme</h1>
+    <p class="lead">Vom 50-m-Freistil über Klettern, Ski-Slalom und Triathlon bis zur Smartwatch-Challenge: Alle Seiten
+      sind interaktiv bedienbar und lassen sich sauber auf A4 ausdrucken – wahlweise <strong>ohne Lösungen</strong> oder
+      <strong>inkl. Lösungsteil auf Seite 2</strong>.</p>
+    <div class="grid"><a class="card-link" href="01-schwimmen-kraulen.html">
+        <div class="card-num">01</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Leicht</span>
+          <h3>50-m-Freistil im Schwimmbecken</h3>
+          <div class="card-tags"><span>Schwimmen</span><span>Gleichförmige Bewegung</span></div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card-link" href="02-rennrad-intervalle.html">
+        <div class="card-num">02</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Leicht–Mittel</span>
+          <h3>Rennrad-Tour mit Trinkpause & Rückfahrt</h3>
+          <div class="card-tags"><span>Radsport</span><span>Pause & Rückfahrt</span></div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card-link" href="03-staffellauf-aufholen.html">
+        <div class="card-num">03</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Mittel</span>
+          <h3>Lauftraining: Einholen & Überholen auf der Bahn</h3>
+          <div class="card-tags"><span>Leichtathletik</span><span>Schnittpunkt</span></div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card-link" href="04-trailrun-begegnung.html">
+        <div class="card-num">04</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Mittel</span>
+          <h3>Trailrun: Zwei Freundinnen laufen aufeinander zu</h3>
+          <div class="card-tags"><span>Trailrunning</span><span>Treffpunkt</span></div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card-link" href="05-100m-sprint-start.html">
+        <div class="card-num">05</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Mittel–Schwer</span>
+          <h3>100-m-Sprint: Startblock-Beschleunigung & Top-Speed</h3>
+          <div class="card-tags"><span>Sprint</span><span>Beschleunigung s = ½ a t²</span></div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card-link" href="06-kletterhalle-toprope.html">
+        <div class="card-num">06</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Leicht–Mittel</span>
+          <h3>Kletterhalle: Aufstieg, Rast & Abseilen</h3>
+          <div class="card-tags"><span>Klettern</span><span>Höhe h(t)</span></div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card-link" href="07-skigebiet-gondel-abfahrt.html">
+        <div class="card-num">07</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Mittel</span>
+          <h3>Skigebiet: Gondel, Gipfel & Talabfahrt</h3>
+          <div class="card-tags"><span>Wintersport</span><span>Höhenprofil h(t)</span></div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card-link" href="08-ski-zielbremsung.html">
+        <div class="card-num">08</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Klassiker</span>
+          <h3>Ski-Slalom: Reaktionszeit & Zielbremsung</h3>
+          <div class="card-tags"><span>Ski / Racing</span><span>Verzögerung (a < 0)</span>
+          </div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card-link" href="09-triathlon-rennen.html">
+        <div class="card-num">09</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Mittel–Schwer</span>
+          <h3>Triathlon-Training: Wechselzone & Radstrecke</h3>
+          <div class="card-tags"><span>Triathlon</span><span>Durchschnittstempo</span></div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card-link" href="10-lauf-tracker-zeichnen.html">
+        <div class="card-num">10</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Aktiv-Aufgabe</span>
+          <h3>Challenge: Aus dem Smartwatch-Log das Diagramm bauen</h3>
+          <div class="card-tags"><span>Selbst zeichnen</span><span>Drag & Drop</span></div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card-link" href="11-auto-beschleunigung-v-s.html">
+        <div class="card-num">11</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Leicht</span>
+          <h3>Auto beschleunigt: Weg &amp; Ø-Geschwindigkeit</h3>
+          <div class="card-tags"><span>v(s)-Diagramm</span><span>v(t) Flächen-Trick</span></div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card-link" href="12-freier-fall-stein.html">
+        <div class="card-num">12</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Klassiker</span>
+          <h3>Freier Fall: Stein fällt 5 Sekunden</h3>
+          <div class="card-tags"><span>s = ½ g t²</span><span>Fall-Animation</span></div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card-link" href="13-waagerechter-wurf-hoehe.html">
+        <div class="card-num">13</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Mittel</span>
+          <h3>Waagerechter Wurf: Höhe aus Tempo &amp; Weite</h3>
+          <div class="card-tags"><span>Wurfparabel</span><span>2-Schritt-Trick</span></div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card-link" href="14-beschleunigen-und-bremsen.html">
+        <div class="card-num">14</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Leicht</span>
+          <h3>Beschleunigen &amp; Abbremsen auf 0</h3>
+          <div class="card-tags"><span>v(t)-Dreiecke</span><span>Ø-Geschwindigkeit</span></div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card-link" href="15-beschleunigen-konstant-bremsen.html">
+        <div class="card-num">15</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Leicht–Mittel</span>
+          <h3>Beschleunigen, konstant fahren &amp; bremsen</h3>
+          <div class="card-tags"><span>Trapez-Fläche</span><span>Ø-Geschwindigkeit</span></div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card-link" href="16-zwei-beschleunigungen.html">
+        <div class="card-num">16</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Mittel</span>
+          <h3>Zwei Beschleunigungen (2 Dreiecke + 1 Rechteck)</h3>
+          <div class="card-tags"><span>Teilflächen</span><span>Ø-Geschwindigkeit</span></div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card-link" href="17-zwei-beschleunigungen-mit-bremsen.html">
+        <div class="card-num">17</div>
+        <div class="card-body">
+          <span class="badge">1. Oberstufe · Mittel–Schwer</span>
+          <h3>Zwei Beschleunigungen + Bremsweg auf 0</h3>
+          <div class="card-tags"><span>3 Dreiecke + 1 Rechteck</span><span>Ø-Geschwindigkeit</span></div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+    <div class="note"><strong>Tipp fürs Drucken:</strong> In jeder Aufgabe findest du oben rechts zwei Buttons:
+      <em>„Arbeitsblatt drucken“</em> (mit Schreiblinien) und <em>„Mit Lösung drucken“</em> (mit Rechenwegen auf einer
+      eigenen Seite).</div>
+  </div>
+</body>
+
+</html>

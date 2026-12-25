@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freier Fall: Stein fällt 5 Sekunden – s(t)-Diagramm</title>
+  <style>
+    :root {
+      --paper: #f8f7f2; --white: #ffffff; --ink: #182d2b; --ink-soft: #4c5e59;
+      --line: #d6dfd6; --accent: #1f7a58; --accent-soft: #e3f4ec;
+      --coral: #d85c3b; --coral-soft: #fbe8e2; --blue: #1d6b8a; --blue-soft: #e2f1f7;
+      --purple: #6f3fa6; --purple-soft: #efe7f8;
+      --font-display: "Manrope", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      --font-body: "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+    .page { max-width: 960px; margin: 0 auto; padding: 24px 20px 64px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(24,45,43,.05); }
+    .toolbar-left, .toolbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--white); color: var(--ink); padding: 8px 13px; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .btn:hover { background: #f0f4ef; }
+    .btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-soft { background: var(--accent-soft); color: #144e38; border-color: #b4dec8; }
+    .btn-active { background: var(--blue-soft); color: #144f66; border-color: #8fc3d7; }
+    .print-meta { display: none; border-bottom: 2px solid #222; padding-bottom: 8px; margin-bottom: 14px; justify-content: space-between; font-size: 13px; gap: 20px; }
+    .print-meta span { border-bottom: 1px solid #666; display: inline-block; min-width: 140px; height: 16px; margin-left: 6px; }
+    .hero, .card { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 22px 24px; margin-bottom: 16px; box-shadow: 0 10px 30px rgba(24,45,43,.04); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge { font-size: 12px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--purple-soft); color: var(--purple); }
+    .badge.blue { background: var(--blue-soft); color: var(--blue); }
+    .badge.coral { background: var(--coral-soft); color: var(--coral); }
+    h1 { font-family: var(--font-display); font-size: clamp(24px, 3.2vw, 32px); line-height: 1.15; margin: 0 0 8px; letter-spacing: -.5px; }
+    .story { margin: 0; color: var(--ink-soft); font-size: 16px; }
+    .story strong { color: var(--ink); }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .card-head h2 { font-family: var(--font-display); font-size: 19px; margin: 0; }
+    .stage-grid { display: grid; grid-template-columns: 200px 1fr; gap: 14px; align-items: stretch; }
+    .svg-wrap { background: #fafbf9; border: 1px solid #e2e7e0; border-radius: 14px; padding: 8px; }
+    .svg-wrap svg { width: 100%; height: auto; display: block; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #e6ece5; }
+    .slider-wrap { flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; }
+    .slider-wrap label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--purple); height: 7px; cursor: pointer; }
+    .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+    .readout { background: #f5f7f3; border: 1px solid #e0e6de; border-radius: 12px; padding: 10px 12px; }
+    .readout span { display: block; font-size: 12px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; }
+    .readout strong { font-family: var(--font-display); font-size: 18px; }
+    .aha { margin: 12px 0 0; padding: 11px 14px; background: var(--purple-soft); border-left: 4px solid var(--purple); border-radius: 10px; font-size: 14.5px; }
+    .task-list { display: flex; flex-direction: column; gap: 14px; }
+    .task-item { border: 1px solid #e0e6de; border-radius: 14px; padding: 14px 16px; background: #fafbf9; break-inside: avoid; }
+    .task-q { margin: 0 0 10px; font-weight: 700; font-size: 15.5px; }
+    .tnum { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 7px; background: var(--ink); color: #fff; font-size: 13px; margin-right: 8px; }
+    .task-input-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .task-input { border: 1.5px solid #c5cfc5; border-radius: 9px; padding: 8px 11px; font-family: inherit; font-size: 15px; font-weight: 700; width: 120px; background: #fff; }
+    .unit { font-size: 14.5px; font-weight: 700; color: var(--ink-soft); }
+    .feedback { font-size: 14px; font-weight: 700; margin-top: 8px; display: none; }
+    .feedback.ok { display: block; color: #166534; }
+    .feedback.err { display: block; color: #b91c1c; }
+    .write-lines { display: none; margin-top: 10px; }
+    .write-line { border-bottom: 1px dashed #8a948e; height: 22px; }
+    .solution-section { display: none; background: var(--white); border: 2px solid var(--accent); border-radius: 20px; padding: 20px 22px; margin-top: 20px; }
+    .solution-section.visible { display: block; }
+    .solution-section h2 { font-family: var(--font-display); font-size: 20px; margin: 0 0 12px; color: var(--accent); }
+    .sol-item { border-left: 3px solid var(--accent); padding: 7px 12px; margin-bottom: 12px; background: #f5fbf7; border-radius: 0 10px 10px 0; break-inside: avoid; }
+    .sol-item p { margin: 4px 0 0; font-size: 14.5px; color: #2f423d; }
+    .score-box { font-size: 15px; font-weight: 800; color: var(--accent); }
+    .footer-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    @media (max-width: 700px) { .stage-grid { grid-template-columns: 1fr; } }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm 13mm; }
+      body { background: #fff; color: #000; font-size: 11pt; }
+      .page { max-width: 100%; padding: 0; }
+      .no-print, .toolbar, .controls, .feedback, .footer-nav { display: none !important; }
+      .print-meta { display: flex; }
+      .hero, .card { box-shadow: none; border: 1px solid #bbb; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+      .task-input, .unit { display: none; }
+      .write-lines { display: block; }
+      body.print-with-solutions .solution-section { display: block !important; page-break-before: always; border: 1.5px solid #222; margin-top: 0; }
+      body:not(.print-with-solutions) .solution-section { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="toolbar no-print">
+      <div class="toolbar-left">
+        <a class="btn" href="index.html">← Alle Beispiele</a>
+        <span class="score-box" id="scoreBox"></span>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn" type="button" id="toggleSolBtn">Lösung zeigen</button>
+        <button class="btn btn-soft" type="button" id="printSheetBtn">Arbeitsblatt drucken</button>
+        <button class="btn btn-primary" type="button" id="printSolBtn">Mit Lösung drucken</button>
+      </div>
+    </div>
+
+    <div class="print-meta">
+      <div><strong>Name:</strong><span></span></div>
+      <div><strong>Klasse:</strong><span style="min-width:70px"></span></div>
+      <div><strong>Datum:</strong><span style="min-width:95px"></span></div>
+    </div>
+
+    <header class="hero">
+      <div class="badges">
+        <span class="badge">1. Oberstufe · Klassiker</span>
+        <span class="badge blue">Freier Fall</span>
+        <span class="badge coral">s = ½ · g · t²</span>
+      </div>
+      <h1>12. Freier Fall: Ein Stein fällt 5 Sekunden nach unten</h1>
+      <p class="story">Du lässt einen kleinen Stein von einer hohen Schlucht-Brücke <strong>gerade nach unten fallen</strong> (ohne Luftwiderstand, <strong>v₀ = 0 m/s</strong>). Er fällt genau <strong>5 Sekunden</strong> lang. Rechne zur Vereinfachung mit <strong>g = 10 m/s²</strong> (im Lösungsteil steht auch der exakte Wert mit 9,81 m/s²).</p>
+    </header>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Fall-Animation &amp; Zeit-Weg-Diagramm s(t)</h2>
+        <button class="btn no-print" type="button" id="playBtn">▶ Stein fallen lassen</button>
+      </div>
+
+      <div class="stage-grid">
+        <div class="svg-wrap"><svg id="tower" viewBox="0 0 180 340" aria-label="Vertikale Fall-Animation"></svg></div>
+        <div class="svg-wrap"><svg id="chart" viewBox="0 0 540 340" aria-label="Fall-Parabel s(t)"></svg></div>
+      </div>
+
+      <div class="controls no-print">
+        <div class="slider-wrap">
+          <label for="tSlider"><span>Fallzeit t wählen</span><strong id="tVal">5,0 s</strong></label>
+          <input type="range" id="tSlider" min="0" max="5" step="0.1" value="5" />
+        </div>
+      </div>
+
+      <div class="readouts no-print" id="readouts"></div>
+      <p class="aha no-print"><strong>Beobachte die Abstände links:</strong> In der 1. Sekunde fällt der Stein nur <strong>5 m</strong>, in der 2. Sekunde schon <strong>15 m</strong> weiter (gesamt 20 m), in der 5. Sekunde allein <strong>45 m</strong>! Weil er immer schneller wird, wächst die Strecke quadratisch.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Aufgaben</h2>
+        <button class="btn btn-accent no-print" type="button" id="checkBtn">Antworten prüfen</button>
+      </div>
+      <div class="task-list" id="taskList"></div>
+    </section>
+
+    <section class="solution-section" id="solutionSection">
+      <h2>Lösungsteil – Freier Fall (5 s)</h2>
+      <div id="solList"></div>
+    </section>
+
+    <nav class="footer-nav no-print">
+      <a class="btn" href="11-auto-beschleunigung-v-s.html">← Auto-Beschleunigung</a>
+      <a class="btn btn-primary" href="13-waagerechter-wurf-hoehe.html">Nächstes Beispiel: Wurf-Höhe →</a>
+    </nav>
+  </div>
+
+  <script>
+    const G = 10; // m/s^2
+    const T_MAX = 5;
+    const S_MAX = 125;
+    const NS = "http://www.w3.org/2000/svg";
+    const tower = document.getElementById("tower");
+    const chart = document.getElementById("chart");
+    let tNow = 5, playing = false, raf = null, lastTs = null, solVis = false;
+
+    const TASKS = [
+      { q: "Welchen gesamten Fallweg s legt der Stein in 5 Sekunden zurück (mit g = 10 m/s²)?", ans: 125, tol: 1.5, unit: "m", hint: "s = ½ · 10 · 5²", solAns: "125 m (exakt mit g = 9,81: 122,6 m)", sol: "s = ½ · g · t² = ½ · 10 · 5² = 5 · 25 = 125 m. (Mit g = 9,81 m/s²: ½ · 9,81 · 25 = 122,6 m.)" },
+      { q: "Wie schnell ist der Stein beim Aufprall nach 5 Sekunden (in m/s)?", ans: 50, tol: 1, unit: "m/s", hint: "v = g · t", solAns: "50 m/s (= 180 km/h; mit 9,81: 49,05 m/s)", sol: "v = g · t = 10 · 5 = 50 m/s. Umrechnung: 50 · 3,6 = 180 km/h!" },
+      { q: "Wie weit war der Stein nach genau 3 Sekunden gefallen?", ans: 45, tol: 1, unit: "m", hint: "s(3) = ½ · 10 · 3²", solAns: "45 m", sol: "s(3) = 5 · 9 = 45 m." },
+      { q: "Wie hoch war seine Durchschnittsgeschwindigkeit v̄ über die gesamten 5 s?", ans: 25, tol: 0.5, unit: "m/s", hint: "v̄ = 125 m ÷ 5 s", solAns: "25 m/s", sol: "v̄ = s / t = 125 m ÷ 5 s = 25 m/s (genau die Hälfte der Endgeschwindigkeit 50 m/s)." }
+    ];
+
+    function el(tag, attrs, parent) {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+      if (parent) parent.appendChild(n);
+      return n;
+    }
+    const fmt = (n, d = 1) => Number(n).toLocaleString("de-AT", { maximumFractionDigits: d });
+
+    function draw() {
+      const sCur = 0.5 * G * tNow * tNow;
+      const vCur = G * tNow;
+
+      // Vertical tower
+      tower.innerHTML = "";
+      const yTop = 26, yBot = 310, scaleY = (yBot - yTop) / S_MAX;
+      el("line", { x1: 68, y1: yTop, x2: 68, y2: yBot, stroke: "#cbd4cc", "stroke-width": 4, "stroke-linecap": "round" }, tower);
+      for (let sec = 0; sec <= 5; sec++) {
+        const ss = 0.5 * G * sec * sec;
+        const py = yTop + ss * scaleY;
+        el("line", { x1: 58, y1: py, x2: 78, y2: py, stroke: sec <= tNow + 0.05 ? "#6f3fa6" : "#9aa7a1", "stroke-width": 2 }, tower);
+        el("circle", { cx: 68, cy: py, r: 4, fill: sec <= tNow + 0.05 ? "#6f3fa6" : "#cbd4cc" }, tower);
+        const lb = el("text", { x: 86, y: py + 4, "font-size": 12.5, "font-weight": 700, fill: sec <= tNow + 0.05 ? "#182d2b" : "#7a8983" }, tower);
+        lb.textContent = `${sec} s: ${ss} m`;
+      }
+      // Falling stone
+      const syCur = yTop + sCur * scaleY;
+      el("circle", { cx: 34, cy: syCur, r: 10, fill: "#4b5563", stroke: "#182d2b", "stroke-width": 2 }, tower);
+      const stLbl = el("text", { x: 34, y: Math.max(18, syCur - 14), "text-anchor": "middle", "font-size": 11.5, "font-weight": 800, fill: "#6f3fa6" }, tower);
+      stLbl.textContent = `${fmt(sCur, 0)} m`;
+
+      // s(t) Parabola chart
+      chart.innerHTML = "";
+      const PAD = { l: 64, r: 26, t: 26, b: 50 }, PW = 540 - PAD.l - PAD.r, PH = 340 - PAD.t - PAD.b;
+      const mx = (t) => PAD.l + (t / T_MAX) * PW;
+      const my = (s) => PAD.t + PH - (s / 130) * PH;
+      for (let t = 0; t <= 5; t++) {
+        el("line", { x1: mx(t), y1: PAD.t, x2: mx(t), y2: PAD.t + PH, stroke: "#e2e7e0" }, chart);
+        const tx = el("text", { x: mx(t), y: PAD.t + PH + 22, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: "#4c5e59" }, chart);
+        tx.textContent = t;
+      }
+      for (let s = 0; s <= 125; s += 25) {
+        el("line", { x1: PAD.l, y1: my(s), x2: PAD.l + PW, y2: my(s), stroke: "#e2e7e0" }, chart);
+        const ty = el("text", { x: PAD.l - 10, y: my(s) + 5, "text-anchor": "end", "font-size": 13, "font-weight": 700, fill: "#4c5e59" }, chart);
+        ty.textContent = s;
+      }
+      el("line", { x1: PAD.l, y1: PAD.t + PH, x2: PAD.l + PW + 8, y2: PAD.t + PH, stroke: "#182d2b", "stroke-width": 2.4 }, chart);
+      el("line", { x1: PAD.l, y1: PAD.t - 8, x2: PAD.l, y2: PAD.t + PH, stroke: "#182d2b", "stroke-width": 2.4 }, chart);
+      const axX = el("text", { x: PAD.l + PW, y: 330, "text-anchor": "end", "font-size": 13.5, "font-weight": 800, fill: "#182d2b" }, chart);
+      axX.textContent = "Fallzeit t (in s)";
+      const axY = el("text", { x: 18, y: PAD.t + PH / 2, transform: `rotate(-90 18 ${PAD.t + PH / 2})`, "text-anchor": "middle", "font-size": 13.5, "font-weight": 800, fill: "#182d2b" }, chart);
+      axY.textContent = "Fallweg s (in m)";
+
+      let d = "";
+      for (let i = 0; i <= 100; i++) {
+        const t = (i / 100) * T_MAX;
+        d += `${i === 0 ? "M" : "L"}${mx(t).toFixed(1)},${my(0.5 * G * t * t).toFixed(1)} `;
+      }
+      el("path", { d, fill: "none", stroke: "#6f3fa6", "stroke-width": 4, "stroke-linecap": "round" }, chart);
+      el("circle", { cx: mx(tNow), cy: my(sCur), r: 7.5, fill: "#6f3fa6", stroke: "#fff", "stroke-width": 2.5, class: "no-print" }, chart);
+
+      document.getElementById("tVal").textContent = `${fmt(tNow, 1)} s`;
+      document.getElementById("readouts").innerHTML = `
+        <div class="readout"><span>Fallzeit t</span><strong>${fmt(tNow, 1)} s</strong></div>
+        <div class="readout"><span>Fallweg s = ½·g·t²</span><strong style="color:#6f3fa6">${fmt(sCur, 1)} m</strong></div>
+        <div class="readout"><span>Tempo v = g·t</span><strong style="color:#d85c3b">${fmt(vCur, 1)} m/s (${fmt(vCur * 3.6, 0)} km/h)</strong></div>`;
+    }
+
+    const tList = document.getElementById("taskList"), sList = document.getElementById("solList");
+    TASKS.forEach((t, i) => {
+      const d = document.createElement("div"); d.className = "task-item";
+      d.innerHTML = `<p class="task-q"><span class="tnum">${i + 1}</span>${t.q}</p>
+        <div class="task-input-row"><input class="task-input" id="inp-${i}" type="text" inputmode="decimal" placeholder="Wert …" /><span class="unit">${t.unit}</span></div>
+        <div class="feedback" id="fb-${i}"></div>
+        <div class="write-lines"><div class="write-line"></div><div class="write-line"></div></div>`;
+      tList.appendChild(d);
+      const sd = document.createElement("div"); sd.className = "sol-item";
+      sd.innerHTML = `<strong>Aufgabe ${i + 1}: ${t.solAns}</strong><p>${t.sol}</p>`;
+      sList.appendChild(sd);
+    });
+
+    document.getElementById("checkBtn").addEventListener("click", () => {
+      let okCount = 0;
+      TASKS.forEach((t, i) => {
+        const val = Number((document.getElementById(`inp-${i}`).value || "").trim().replace(",", "."));
+        const fb = document.getElementById(`fb-${i}`);
+        if (!Number.isNaN(val) && Math.abs(val - t.ans) <= t.tol) {
+          okCount++; fb.className = "feedback ok"; fb.textContent = `Richtig! ${t.solAns}`;
+        } else {
+          fb.className = "feedback err"; fb.textContent = `Tipp: ${t.hint}`;
+        }
+      });
+      document.getElementById("scoreBox").textContent = `${okCount} / ${TASKS.length} richtig`;
+    });
+
+    document.getElementById("tSlider").addEventListener("input", (e) => { tNow = Number(e.target.value); draw(); });
+    document.getElementById("toggleSolBtn").addEventListener("click", (e) => {
+      solVis = !solVis;
+      document.getElementById("solutionSection").classList.toggle("visible", solVis);
+      e.currentTarget.textContent = solVis ? "Lösung verbergen" : "Lösung zeigen";
+      e.currentTarget.classList.toggle("btn-active", solVis);
+    });
+    document.getElementById("playBtn").addEventListener("click", (e) => {
+      playing = !playing; e.currentTarget.textContent = playing ? "⏸ Pause" : "▶ Stein fallen lassen";
+      if (playing) { if (tNow >= T_MAX - 0.05) tNow = 0; lastTs = null; raf = requestAnimationFrame(tick); }
+      else if (raf) cancelAnimationFrame(raf);
+    });
+    function tick(ts) {
+      if (!playing) return;
+      if (lastTs === null) lastTs = ts;
+      tNow += Math.min((ts - lastTs) / 1000, 0.05) * 1.1; lastTs = ts;
+      if (tNow >= T_MAX) { tNow = T_MAX; playing = false; document.getElementById("playBtn").textContent = "▶ Stein fallen lassen"; }
+      document.getElementById("tSlider").value = tNow; draw();
+      if (playing) raf = requestAnimationFrame(tick);
+    }
+    document.getElementById("printSheetBtn").addEventListener("click", () => { document.body.classList.remove("print-with-solutions"); window.print(); });
+    document.getElementById("printSolBtn").addEventListener("click", () => { document.body.classList.add("print-with-solutions"); window.print(); });
+    draw();
+  </script>
+</body>
+</html>

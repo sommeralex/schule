@@ -16,7 +16,7 @@ import ZahlenraeumeSidebar from "@/components/math/ZahlenraeumeSidebar";
 import SpecialNumbers from "@/components/math/SpecialNumbers";
 import ExtraMile from "@/components/math/ExtraMile";
 import SetExplorer from "@/components/math/SetExplorer";
-import NumberQuiz from "@/components/math/NumberQuiz";
+import FinalTest from "@/components/math/final-test/FinalTest";
 import "./zahlenraeume.css";
 
 export const metadata: Metadata = {
@@ -190,7 +190,7 @@ export default function NumberSpacesPage() {
               <h3 className="explorer-title">Ordne selbst ein:</h3><SetExplorer />
             </section>
 
-            <section className="quiz-section" id="quiz"><div className="quiz-intro"><span className="section-kicker">DEIN WISSEN. DEIN TEMPO.</span><h2>Bist du bereit für den<br />Know-how-Check?</h2><p>Fünf Fragen, sofortige Erklärungen. Fehler sind erlaubt – sie zeigen dir, was du noch entdecken kannst.</p></div><NumberQuiz /></section>
+            <section className="quiz-section" id="quiz"><div className="quiz-intro"><span className="section-kicker">DEIN WISSEN. NEUE ZAHLEN.</span><h2>Der große dynamische<br />Abschlusstest</h2><p>Zwölf gemischte Aufgaben pro Runde. Entscheide, was eine Formel ergibt und in welche kleinste Zahlenmenge sie gehört. Die ausführliche Erklärung öffnest du nur, wenn du sie brauchst.</p></div><FinalTest /></section>
             <div className="final-thought"><span>Die wichtigste Entdeckung</span><h2>„Das geht nicht“ war oft erst der Anfang.</h2><p>Neue Zahlen entstanden nicht, weil Mathematiker:innen langweilige Regeln erfinden wollten. Sondern weil sie hartnäckig fragten: <strong>„Was wäre, wenn es doch ginge?“</strong></p><Link href="/#themen">Weiter zu anderen Themen <ArrowRight size={18} /></Link></div>
           </div>
         </div>

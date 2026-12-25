@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waagerechter Wurf: Höhe aus Geschwindigkeit &amp; Wurfweite</title>
+  <style>
+    :root {
+      --paper: #f8f7f2; --white: #ffffff; --ink: #182d2b; --ink-soft: #4c5e59;
+      --line: #d6dfd6; --accent: #1f7a58; --accent-soft: #e3f4ec;
+      --coral: #d85c3b; --coral-soft: #fbe8e2; --blue: #1d6b8a; --blue-soft: #e2f1f7;
+      --amber: #a36a0d; --amber-soft: #fdf3d7;
+      --font-display: "Manrope", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      --font-body: "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+    .page { max-width: 960px; margin: 0 auto; padding: 24px 20px 64px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(24,45,43,.05); }
+    .toolbar-left, .toolbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--white); color: var(--ink); padding: 8px 13px; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .btn:hover { background: #f0f4ef; }
+    .btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-soft { background: var(--accent-soft); color: #144e38; border-color: #b4dec8; }
+    .btn-active { background: var(--blue-soft); color: #144f66; border-color: #8fc3d7; }
+    .print-meta { display: none; border-bottom: 2px solid #222; padding-bottom: 8px; margin-bottom: 14px; justify-content: space-between; font-size: 13px; gap: 20px; }
+    .print-meta span { border-bottom: 1px solid #666; display: inline-block; min-width: 140px; height: 16px; margin-left: 6px; }
+    .hero, .card { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 22px 24px; margin-bottom: 16px; box-shadow: 0 10px 30px rgba(24,45,43,.04); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge { font-size: 12px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); }
+    .badge.coral { background: var(--coral-soft); color: var(--coral); }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); }
+    h1 { font-family: var(--font-display); font-size: clamp(24px, 3.2vw, 32px); line-height: 1.15; margin: 0 0 8px; letter-spacing: -.5px; }
+    .story { margin: 0; color: var(--ink-soft); font-size: 16px; }
+    .story strong { color: var(--ink); }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .card-head h2 { font-family: var(--font-display); font-size: 19px; margin: 0; }
+    .svg-wrap { width: 100%; background: #fafbf9; border: 1px solid #e2e7e0; border-radius: 14px; padding: 8px; }
+    .svg-wrap svg { width: 100%; height: auto; display: block; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #e6ece5; }
+    .slider-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .slider-wrap label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); height: 7px; cursor: pointer; }
+    .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+    .readout { background: #f5f7f3; border: 1px solid #e0e6de; border-radius: 12px; padding: 10px 12px; }
+    .readout span { display: block; font-size: 12px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; }
+    .readout strong { font-family: var(--font-display); font-size: 18px; }
+    .aha { margin: 12px 0 0; padding: 11px 14px; background: var(--amber-soft); border-left: 4px solid var(--amber); border-radius: 10px; font-size: 14.5px; }
+    .task-list { display: flex; flex-direction: column; gap: 14px; }
+    .task-item { border: 1px solid #e0e6de; border-radius: 14px; padding: 14px 16px; background: #fafbf9; break-inside: avoid; }
+    .task-q { margin: 0 0 10px; font-weight: 700; font-size: 15.5px; }
+    .tnum { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 7px; background: var(--ink); color: #fff; font-size: 13px; margin-right: 8px; }
+    .task-input-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .task-input { border: 1.5px solid #c5cfc5; border-radius: 9px; padding: 8px 11px; font-family: inherit; font-size: 15px; font-weight: 700; width: 120px; background: #fff; }
+    .unit { font-size: 14.5px; font-weight: 700; color: var(--ink-soft); }
+    .feedback { font-size: 14px; font-weight: 700; margin-top: 8px; display: none; }
+    .feedback.ok { display: block; color: #166534; }
+    .feedback.err { display: block; color: #b91c1c; }
+    .write-lines { display: none; margin-top: 10px; }
+    .write-line { border-bottom: 1px dashed #8a948e; height: 22px; }
+    .solution-section { display: none; background: var(--white); border: 2px solid var(--accent); border-radius: 20px; padding: 20px 22px; margin-top: 20px; }
+    .solution-section.visible { display: block; }
+    .solution-section h2 { font-family: var(--font-display); font-size: 20px; margin: 0 0 12px; color: var(--accent); }
+    .sol-item { border-left: 3px solid var(--accent); padding: 7px 12px; margin-bottom: 12px; background: #f5fbf7; border-radius: 0 10px 10px 0; break-inside: avoid; }
+    .sol-item p { margin: 4px 0 0; font-size: 14.5px; color: #2f423d; }
+    .score-box { font-size: 15px; font-weight: 800; color: var(--accent); }
+    .footer-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm 13mm; }
+      body { background: #fff; color: #000; font-size: 11pt; }
+      .page { max-width: 100%; padding: 0; }
+      .no-print, .toolbar, .controls, .feedback, .footer-nav { display: none !important; }
+      .print-meta { display: flex; }
+      .hero, .card { box-shadow: none; border: 1px solid #bbb; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+      .task-input, .unit { display: none; }
+      .write-lines { display: block; }
+      body.print-with-solutions .solution-section { display: block !important; page-break-before: always; border: 1.5px solid #222; margin-top: 0; }
+      body:not(.print-with-solutions) .solution-section { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="toolbar no-print">
+      <div class="toolbar-left">
+        <a class="btn" href="index.html">← Alle Beispiele</a>
+        <span class="score-box" id="scoreBox"></span>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn" type="button" id="toggleSolBtn">Lösung zeigen</button>
+        <button class="btn btn-soft" type="button" id="printSheetBtn">Arbeitsblatt drucken</button>
+        <button class="btn btn-primary" type="button" id="printSolBtn">Mit Lösung drucken</button>
+      </div>
+    </div>
+
+    <div class="print-meta">
+      <div><strong>Name:</strong><span></span></div>
+      <div><strong>Klasse:</strong><span style="min-width:70px"></span></div>
+      <div><strong>Datum:</strong><span style="min-width:95px"></span></div>
+    </div>
+
+    <header class="hero">
+      <div class="badges">
+        <span class="badge">1. Oberstufe · Mittel</span>
+        <span class="badge coral">Waagerechter Wurf</span>
+        <span class="badge amber">Höhe berechnen</span>
+      </div>
+      <h1>13. Höhe berechnen aus Geschwindigkeit &amp; Wurfweite</h1>
+      <p class="story">Ein Tennisball wird von einer Plattform <strong>genau waagerecht</strong> mit <strong>v₀ = 15 m/s</strong> (54 km/h) abgeworfen und landet <strong>w = 30 m</strong> entfernt auf dem Boden. Rechne mit <strong>g = 10 m/s²</strong> (ohne Luftwiderstand) aus, wie hoch die Plattform ist!</p>
+    </header>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Interaktive Flugbahn y(x) – Spiel mit Tempo &amp; Weite</h2>
+        <div class="no-print" style="display:flex;gap:8px">
+          <button class="btn" type="button" id="resetBtn">Standardwerte (15 m/s | 30 m)</button>
+          <button class="btn" type="button" id="playBtn">▶ Ball werfen</button>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="chart" viewBox="0 0 760 350" aria-label="Flugbahn beim waagerechten Wurf"></svg>
+      </div>
+
+      <div class="controls no-print">
+        <div class="slider-wrap">
+          <label for="vSlider"><span>Abwurfgeschwindigkeit v₀</span><strong id="vVal">15 m/s</strong></label>
+          <input type="range" id="vSlider" min="5" max="25" step="1" value="15" />
+        </div>
+        <div class="slider-wrap">
+          <label for="wSlider"><span>Gemessene Wurfweite w</span><strong id="wVal">30 m</strong></label>
+          <input type="range" id="wSlider" min="10" max="45" step="1" value="30" />
+        </div>
+      </div>
+
+      <div class="readouts no-print" id="readouts"></div>
+      <p class="aha no-print"><strong>Der 2-Schritt-Trick:</strong> Waagerecht fliegt der Ball immer gleich schnell → daraus bekommst du die <strong>Flugzeit t = w ÷ v₀</strong>. Und gleichzeitig fällt er senkrecht wie ein Stein → damit bekommst du die <strong>Höhe h = ½ · g · t²</strong>!</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Aufgaben (für v₀ = 15 m/s und Wurfweite w = 30 m)</h2>
+        <button class="btn btn-accent no-print" type="button" id="checkBtn">Antworten prüfen</button>
+      </div>
+      <div class="task-list" id="taskList"></div>
+    </section>
+
+    <section class="solution-section" id="solutionSection">
+      <h2>Lösungsteil – Höhe aus Geschwindigkeit &amp; Wurfweite</h2>
+      <div id="solList"></div>
+    </section>
+
+    <nav class="footer-nav no-print">
+      <a class="btn" href="12-freier-fall-stein.html">← Freier Fall</a>
+      <a class="btn btn-primary" href="14-beschleunigen-und-bremsen.html">Nächstes Beispiel: Anfahren &amp; Bremsen →</a>
+    </nav>
+  </div>
+
+  <script>
+    const G = 10;
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.getElementById("chart");
+    let v0 = 15, w = 30, animFrac = 1, playing = false, raf = null, lastTs = null, solVis = false;
+
+    const TASKS = [
+      { q: "Schritt 1: Wie lange ist der Ball in der Luft (Flugzeit t in Sekunden)?", ans: 2, tol: 0.1, unit: "s", hint: "t = Wurfweite ÷ v₀ = 30 ÷ 15", solAns: "2 s", sol: "Waagerecht ist die Bewegung gleichförmig (w = v₀ · t), also t = 30 m ÷ 15 m/s = 2 s." },
+      { q: "Schritt 2: Wie hoch ist die Abwurf-Plattform h (mit g = 10 m/s²)?", ans: 20, tol: 0.5, unit: "m", hint: "h = ½ · g · t² = ½ · 10 · 2²", solAns: "20 m (exakt mit g = 9,81: 19,6 m)", sol: "h = ½ · g · t² = ½ · 10 · 2² = 5 · 4 = 20 m. Allgemeine Formel: h = ½ · g · (w / v₀)²." },
+      { q: "Wie schnell fällt der Ball senkrecht nach unten, kurz bevor er aufkommt (v_y)?", ans: 20, tol: 0.5, unit: "m/s", hint: "v_y = g · t", solAns: "20 m/s", sol: "Senkrechte Fallgeschwindigkeit: v_y = g · t = 10 · 2 = 20 m/s (waagerecht bleibt v_x = 15 m/s)." },
+      { q: "Wenn du mit gleichem Tempo (15 m/s) doppelt so weit wirfst (60 m), wie hoch muss die Plattform dann sein?", ans: 80, tol: 1, unit: "m", hint: "Doppelte Weite → doppelte Flugzeit (4 s) → Zeit wird quadriert!", solAns: "80 m (4× so hoch!)", sol: "t = 60 / 15 = 4 s ⇒ h = ½ · 10 · 4² = 5 · 16 = 80 m." }
+    ];
+
+    function el(tag, attrs, parent) {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+      if (parent) parent.appendChild(n);
+      return n;
+    }
+    const fmt = (n, d = 1) => Number(n).toLocaleString("de-AT", { maximumFractionDigits: d });
+
+    function draw() {
+      const tFlight = w / v0;
+      const h = 0.5 * G * tFlight * tFlight;
+      const xMax = Math.max(45, Math.ceil(w / 10) * 10 + 5);
+      const yMax = Math.max(30, Math.ceil(h / 10) * 10 + 10);
+      const PAD = { l: 68, r: 30, t: 28, b: 50 }, PW = 760 - PAD.l - PAD.r, PH = 350 - PAD.t - PAD.b;
+      const mx = (x) => PAD.l + (x / xMax) * PW;
+      const my = (y) => PAD.t + PH - (y / yMax) * PH;
+
+      svg.innerHTML = "";
+      const xStep = xMax <= 50 ? 5 : 10;
+      const yStep = yMax <= 40 ? 5 : yMax <= 80 ? 10 : 20;
+      for (let x = 0; x <= xMax; x += xStep) {
+        el("line", { x1: mx(x), y1: PAD.t, x2: mx(x), y2: PAD.t + PH, stroke: "#e2e7e0" }, svg);
+        const tx = el("text", { x: mx(x), y: PAD.t + PH + 22, "text-anchor": "middle", "font-size": 12.5, "font-weight": 700, fill: "#4c5e59" }, svg);
+        tx.textContent = x;
+      }
+      for (let y = 0; y <= yMax; y += yStep) {
+        el("line", { x1: PAD.l, y1: my(y), x2: PAD.l + PW, y2: my(y), stroke: "#e2e7e0" }, svg);
+        const ty = el("text", { x: PAD.l - 10, y: my(y) + 5, "text-anchor": "end", "font-size": 12.5, "font-weight": 700, fill: "#4c5e59" }, svg);
+        ty.textContent = y;
+      }
+
+      // Platform
+      el("rect", { x: PAD.l - 22, y: my(h), width: 22, height: my(0) - my(h), fill: "#d6dfd6", stroke: "#64756f", "stroke-width": 1.5 }, svg);
+      // Axes
+      el("line", { x1: PAD.l, y1: PAD.t + PH, x2: PAD.l + PW + 10, y2: PAD.t + PH, stroke: "#182d2b", "stroke-width": 2.4 }, svg);
+      el("line", { x1: PAD.l, y1: PAD.t - 8, x2: PAD.l, y2: PAD.t + PH, stroke: "#182d2b", "stroke-width": 2.4 }, svg);
+      const axX = el("text", { x: PAD.l + PW, y: 340, "text-anchor": "end", "font-size": 13.5, "font-weight": 800, fill: "#182d2b" }, svg);
+      axX.textContent = "Wurfweite x (in m)";
+      const axY = el("text", { x: 18, y: PAD.t + PH / 2, transform: `rotate(-90 18 ${PAD.t + PH / 2})`, "text-anchor": "middle", "font-size": 13.5, "font-weight": 800, fill: "#182d2b" }, svg);
+      axY.textContent = "Höhe y (in m)";
+
+      // Parabola path
+      let d = "";
+      for (let i = 0; i <= 120; i++) {
+        const x = (i / 120) * w;
+        const t = x / v0;
+        const y = Math.max(0, h - 0.5 * G * t * t);
+        d += `${i === 0 ? "M" : "L"}${mx(x).toFixed(1)},${my(y).toFixed(1)} `;
+      }
+      el("path", { d, fill: "none", stroke: "#1d6b8a", "stroke-width": 4, "stroke-linecap": "round" }, svg);
+
+      // Height & Range labels
+      const hLbl = el("text", { x: mx(0) + 10, y: my(h) - 8, "font-size": 13, "font-weight": 800, fill: "#d85c3b" }, svg);
+      hLbl.textContent = `h = ${fmt(h, 1)} m`;
+      const wLbl = el("text", { x: mx(w), y: my(0) - 10, "text-anchor": "middle", "font-size": 13, "font-weight": 800, fill: "#1f7a58" }, svg);
+      wLbl.textContent = `w = ${w} m`;
+
+      // Animated ball
+      const curT = animFrac * tFlight;
+      const bx = v0 * curT;
+      const by = Math.max(0, h - 0.5 * G * curT * curT);
+      el("circle", { cx: mx(bx), cy: my(by), r: 8, fill: "#d85c3b", stroke: "#fff", "stroke-width": 2.5 }, svg);
+
+      document.getElementById("vVal").textContent = `${v0} m/s`;
+      document.getElementById("wVal").textContent = `${w} m`;
+      document.getElementById("readouts").innerHTML = `
+        <div class="readout"><span>Flugzeit t = w ÷ v₀</span><strong style="color:#1d6b8a">${fmt(tFlight, 2)} s</strong></div>
+        <div class="readout"><span>Höhe h = ½·g·t²</span><strong style="color:#d85c3b">${fmt(h, 1)} m</strong></div>
+        <div class="readout"><span>End-Falltempo v_y</span><strong style="color:#1f7a58">${fmt(G * tFlight, 1)} m/s</strong></div>`;
+    }
+
+    const tList = document.getElementById("taskList"), sList = document.getElementById("solList");
+    TASKS.forEach((t, i) => {
+      const d = document.createElement("div"); d.className = "task-item";
+      d.innerHTML = `<p class="task-q"><span class="tnum">${i + 1}</span>${t.q}</p>
+        <div class="task-input-row"><input class="task-input" id="inp-${i}" type="text" inputmode="decimal" placeholder="Wert …" /><span class="unit">${t.unit}</span></div>
+        <div class="feedback" id="fb-${i}"></div>
+        <div class="write-lines"><div class="write-line"></div><div class="write-line"></div></div>`;
+      tList.appendChild(d);
+      const sd = document.createElement("div"); sd.className = "sol-item";
+      sd.innerHTML = `<strong>Aufgabe ${i + 1}: ${t.solAns}</strong><p>${t.sol}</p>`;
+      sList.appendChild(sd);
+    });
+
+    document.getElementById("checkBtn").addEventListener("click", () => {
+      let okCount = 0;
+      TASKS.forEach((t, i) => {
+        const val = Number((document.getElementById(`inp-${i}`).value || "").trim().replace(",", "."));
+        const fb = document.getElementById(`fb-${i}`);
+        if (!Number.isNaN(val) && Math.abs(val - t.ans) <= t.tol) {
+          okCount++; fb.className = "feedback ok"; fb.textContent = `Richtig! ${t.solAns}`;
+        } else {
+          fb.className = "feedback err"; fb.textContent = `Tipp: ${t.hint}`;
+        }
+      });
+      document.getElementById("scoreBox").textContent = `${okCount} / ${TASKS.length} richtig`;
+    });
+
+    document.getElementById("vSlider").addEventListener("input", (e) => { v0 = Number(e.target.value); animFrac = 1; draw(); });
+    document.getElementById("wSlider").addEventListener("input", (e) => { w = Number(e.target.value); animFrac = 1; draw(); });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      v0 = 15; w = 30; animFrac = 1;
+      document.getElementById("vSlider").value = 15;
+      document.getElementById("wSlider").value = 30;
+      draw();
+    });
+    document.getElementById("toggleSolBtn").addEventListener("click", (e) => {
+      solVis = !solVis;
+      document.getElementById("solutionSection").classList.toggle("visible", solVis);
+      e.currentTarget.textContent = solVis ? "Lösung verbergen" : "Lösung zeigen";
+      e.currentTarget.classList.toggle("btn-active", solVis);
+    });
+    document.getElementById("playBtn").addEventListener("click", (e) => {
+      playing = true; animFrac = 0; lastTs = null;
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
+    });
+    function tick(ts) {
+      if (!playing) return;
+      if (lastTs === null) lastTs = ts;
+      animFrac += Math.min((ts - lastTs) / 1000, 0.05) * 0.65; lastTs = ts;
+      if (animFrac >= 1) { animFrac = 1; playing = false; }
+      draw();
+      if (playing) raf = requestAnimationFrame(tick);
+    }
+    document.getElementById("printSheetBtn").addEventListener("click", () => { document.body.classList.remove("print-with-solutions"); window.print(); });
+    document.getElementById("printSolBtn").addEventListener("click", () => { document.body.classList.add("print-with-solutions"); window.print(); });
+    draw();
+  </script>
+</body>
+</html>
